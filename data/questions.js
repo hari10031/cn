@@ -1,41 +1,122 @@
 export const questionsData = [
   {
-    id: 'q1',
-    number: '1',
-    shortTitle: 'Perceptron Learning (OR Gate)',
-    title: '1. Implementation of Perceptron Learning Algorithm for Logic Gates (OR, AND, and NOT)',
-    fullName: '1. Implementation of Perceptron Learning Algorithm for Logic Gates (OR, AND, and NOT)',
-    category: 'Perceptron & Linear Classification',
-    description: 'Implementation of the single-layer Perceptron learning algorithm from scratch using NumPy to train on logic gates (OR gate). Uses a step activation function and iterative weight adjustments with learning rate 0.1 over 1000 epochs.'
+    id: 'set1',
+    setNumber: 1,
+    shortTitle: 'RMI Calculator & Cassandra Student CRUD',
+    category: 'RMI • Apache Cassandra',
+    q1Title: 'Java RMI Calculator Service',
+    q1Tech: 'Java RMI',
+    q1Text: 'Implement RMI with a Calculator remote object offering add, subtract, multiply and divide. Invoke each method from a client.',
+    q2Title: 'Cassandra Student Table CRUD',
+    q2Tech: 'Apache Cassandra (CQL)',
+    q2Text: 'Create a Cassandra keyspace and a Student table (id, name, branch, marks). Perform insert, select, update and delete operations.'
   },
   {
-    id: 'q2',
-    number: '2',
-    shortTitle: 'ANN Classification (Keras Sequential)',
-    title: '2. Classification using Artificial Neural Networks (Sequential model of Keras)',
-    fullName: '2. Classification using Artificial Neural Networks (Sequential model of Keras)',
-    category: 'Artificial Neural Networks (ANN)',
-    description: 'Implementation of an Artificial Neural Network using Keras Sequential model with Dense layers (6 neurons, 8 neurons, and 1 output neuron with ReLU and Sigmoid activations) to learn the non-linear XOR gate. Includes Loss vs. Epochs and Accuracy vs. Epochs visualization plots.'
+    id: 'set2',
+    setNumber: 2,
+    shortTitle: 'Multi-Client Chat & MapReduce WordCount',
+    category: 'Java Sockets • Hadoop MapReduce',
+    q1Title: 'Multi-Client Broadcast Chat Server',
+    q1Tech: 'Java Sockets & Threads',
+    q1Text: 'Implement a multi-client chat server where messages from one client are broadcast to all connected clients.',
+    q2Title: 'MapReduce Word Count',
+    q2Tech: 'Hadoop MapReduce (Java)',
+    q2Text: 'Write a MapReduce word count program that counts the occurrences of each word in a collection of text files.'
   },
   {
-    id: 'q3',
-    number: '3',
-    shortTitle: 'CNN Model with FC Layer (MNIST)',
-    title: '3. Image classification on CNN model with Fully connected layer (MNIST dataset)',
-    fullName: '3. Image classification on CNN model with Fully connected layer (MNIST dataset)',
-    category: 'Convolutional Neural Networks (CNN)',
-    description: 'Implementation of a Convolutional Neural Network (CNN) with Conv2D, MaxPooling2D, Flatten, and Fully Connected Dense layers on the Fashion-MNIST dataset. Displays sample dataset images and evaluates model performance with Training vs. Validation Accuracy plots over 5 epochs.'
+    id: 'set3',
+    setNumber: 3,
+    shortTitle: 'FTP File Upload & Cloud MySQL Employee',
+    category: 'FTP Sockets • Cloud MySQL',
+    q1Title: 'FTP Client-Server File Upload',
+    q1Tech: 'Java Socket Programming',
+    q1Text: 'Implement an FTP server and client. The client uploads a text file to the server and the server confirms receipt.',
+    q2Title: 'Cloud MySQL Employee Table',
+    q2Tech: 'Java JDBC • Cloud MySQL',
+    q2Text: 'Connect to a MySQL database hosted on the cloud. Create an Employee table, insert 5 records and retrieve them with a SELECT query.'
   },
   {
-    id: 'q4',
-    number: '4',
-    shortTitle: 'Deep CNN with Adam Optimizer',
-    title: '4. Deep CNN with Multiple Convolutional Layers and Adam Optimizer',
-    fullName: '4. Deep CNN with Multiple Convolutional Layers and Adam Optimizer (Fashion-MNIST)',
-    category: 'Deep CNN Architectures & Optimization',
-    description: 'Implementation of a Deep Convolutional Neural Network with multiple Conv2D (32 and 64 filters) and MaxPooling2D layers trained using the Adam optimizer with a custom learning rate (0.001) and categorical cross-entropy loss. Generates dual subplots for Accuracy vs. Epochs and Loss vs. Epochs.'
+    id: 'set4',
+    setNumber: 4,
+    shortTitle: '2PC Commit & Node.js Cloud Deployment',
+    category: 'Two Phase Commit • Node.js Cloud',
+    q1Title: 'Two Phase Commit (All COMMIT)',
+    q1Tech: 'Java • Distributed Consensus',
+    q1Text: 'Implement Two Phase Commit with one coordinator and three participants, where all participants vote COMMIT. Show the prepare and commit phases.',
+    q2Title: 'Deploy HTML Page with Node.js on Cloud',
+    q2Tech: 'Node.js • Render Cloud',
+    q2Text: 'Deploy a simple web page (HTML served by Node JS) on a cloud platform and show it running at its public URL.'
+  },
+  {
+    id: 'set5',
+    setNumber: 5,
+    shortTitle: 'UDP DNS Server & Google Bigtable',
+    category: 'DNS Networking • Google Bigtable',
+    q1Title: 'DNS Server and Client (5+ Domains)',
+    q1Tech: 'Java UDP DatagramSocket',
+    q1Text: 'Implement a DNS server that resolves at least 5 domain names to IP addresses, with a client that queries it.',
+    q2Title: 'Google Bigtable Table & Column Families',
+    q2Tech: 'Google Cloud Bigtable (cbt CLI)',
+    q2Text: 'Using Google Bigtable, create a table with column families, insert rows and read them back.'
+  },
+  {
+    id: 'set6',
+    setNumber: 6,
+    shortTitle: 'Virtual Machine Setup & MapReduce Filter',
+    category: 'Virtualization • Hadoop MapReduce',
+    q1Title: 'Virtual Machine Instance & System Info',
+    q1Tech: 'VirtualBox • Ubuntu Linux',
+    q1Text: 'Create a virtual machine instance using virtualization and connect to it (SSH or console). Display system details such as OS, CPU and memory.',
+    q2Title: 'MapReduce Words Starting with Given Letter',
+    q2Tech: 'Hadoop MapReduce (Java)',
+    q2Text: 'Implement MapReduce to count only the words that start with a given letter in a large text file.'
+  },
+  {
+    id: 'set7',
+    setNumber: 7,
+    shortTitle: 'RMI String Service & Cloud MySQL Product',
+    category: 'RMI • Cloud MySQL',
+    q1Title: 'Java RMI String Service',
+    q1Tech: 'Java RMI',
+    q1Text: 'Implement RMI with a String service that offers reverse, palindrome check and uppercase conversion. Call it from a remote client.',
+    q2Title: 'Cloud MySQL Product Table CRUD',
+    q2Tech: 'Cloud MySQL • JDBC',
+    q2Text: 'Using cloud MySQL, create a Product table, then perform insert, update and delete operations and display the result after each.'
+  },
+  {
+    id: 'set8',
+    setNumber: 8,
+    shortTitle: 'One-to-One Chat & Cassandra Library',
+    category: 'Java Sockets • Apache Cassandra',
+    q1Title: 'One-to-One Chat (Server & 2 Clients)',
+    q1Tech: 'Java Sockets & Threads',
+    q1Text: 'Implement a one-to-one chat application with a server and two clients, where messages are exchanged between the two clients.',
+    q2Title: 'Cassandra Library Table & Query by Author',
+    q2Tech: 'Apache Cassandra (CQL)',
+    q2Text: 'In Cassandra, create a Library table (book_id, title, author, price). Insert records and retrieve books by author.'
+  },
+  {
+    id: 'set9',
+    setNumber: 9,
+    shortTitle: 'FTP File Download & Bigtable Update/Delete',
+    category: 'FTP Sockets • Google Bigtable',
+    q1Title: 'FTP File Download & Not-Found Handling',
+    q1Tech: 'Java Socket Programming',
+    q1Text: 'Implement an FTP client and server where the client downloads a requested file from the server. Handle the case where the file is not found.',
+    q2Title: 'Google Bigtable Update Cell & Delete Row',
+    q2Tech: 'Google Cloud Bigtable (cbt CLI)',
+    q2Text: 'In Google Bigtable, store student records, update a cell value and delete a row, then display the table.'
+  },
+  {
+    id: 'set10',
+    setNumber: 10,
+    shortTitle: '2PC Global Abort & Node.js Two Routes',
+    category: 'Two Phase Commit • Express Cloud',
+    q1Title: 'Two Phase Commit (Global Abort)',
+    q1Tech: 'Java • Distributed Consensus',
+    q1Text: 'Implement Two Phase Commit where one participant votes ABORT, so the coordinator globally aborts. Show the messages exchanged.',
+    q2Title: 'Node.js App with Two Routes on Cloud',
+    q2Tech: 'Node.js • Express • Render',
+    q2Text: 'Build a Node JS web application with two routes (/ and /about) and deploy it on the cloud.'
   }
 ];
-
-// Compatibility alias for code expecting algorithmsData
-export const algorithmsData = questionsData;

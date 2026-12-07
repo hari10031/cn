@@ -4,8 +4,8 @@ import './globals.css';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata = {
-    title: 'AIML Lab Portal - 4 Core Questions & Solutions',
-    description: 'Implementation of Perceptron, ANN Sequential, and CNN models with expected outputs and plot diagrams',
+    title: 'DSCC Lab Portal - 10 Sets & Solutions',
+    description: 'Distributed Systems & Cloud Computing Lab External Sets (Set 1 to Set 10) with complete source code, execution steps, and expected outputs',
 };
 
 export default function RootLayout({ children }) {
