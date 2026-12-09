@@ -2,6 +2,15 @@ export const answersData = {
   q1: {
     filename: 'perceptron_or_gate.ipynb',
     aim: 'To implement the Perceptron Learning Algorithm for an OR logic gate and plot the results.',
+    packages: ['numpy', 'matplotlib'],
+    pipInstall: 'pip install numpy matplotlib',
+    jupyterSteps: [
+      'Open terminal/Anaconda Prompt and install Jupyter + dependencies: pip install notebook numpy matplotlib',
+      'Launch Jupyter Notebook: jupyter notebook (or click "Download .ipynb" above and open it in Jupyter / Google Colab)',
+      'In Cell 1, run the install magic if needed: %pip install numpy matplotlib',
+      'In Cell 2, paste or run the OR Gate Perceptron Python code using Shift + Enter',
+      'Verify the printed output [0, 1, 1, 1] and inline Matplotlib decision boundary plot below the cell'
+    ],
     code: `import numpy as np
 import matplotlib.pyplot as plt
 
@@ -58,6 +67,15 @@ plt.show()`,
   q2: {
     filename: 'perceptron_and_gate.ipynb',
     aim: 'To implement the Perceptron Learning Algorithm for an AND logic gate and plot the results.',
+    packages: ['numpy', 'matplotlib'],
+    pipInstall: 'pip install numpy matplotlib',
+    jupyterSteps: [
+      'Open terminal/Anaconda Prompt and install Jupyter + dependencies: pip install notebook numpy matplotlib',
+      'Launch Jupyter Notebook: jupyter notebook (or click "Download .ipynb" above and open it in Jupyter / Google Colab)',
+      'In Cell 1, run the install magic if needed: %pip install numpy matplotlib',
+      'In Cell 2, paste or run the AND Gate Perceptron Python code using Shift + Enter',
+      'Verify the printed output [0, 0, 0, 1] and inline Matplotlib decision boundary plot below the cell'
+    ],
     code: `import numpy as np
 import matplotlib.pyplot as plt
 
@@ -114,6 +132,15 @@ plt.show()`,
   q3: {
     filename: 'perceptron_not_gate.ipynb',
     aim: 'To implement the Perceptron Learning Algorithm for a NOT logic gate and plot the results.',
+    packages: ['numpy', 'matplotlib'],
+    pipInstall: 'pip install numpy matplotlib',
+    jupyterSteps: [
+      'Open terminal/Anaconda Prompt and install Jupyter + dependencies: pip install notebook numpy matplotlib',
+      'Launch Jupyter Notebook: jupyter notebook (or click "Download .ipynb" above and open it in Jupyter / Google Colab)',
+      'In Cell 1, run the install magic if needed: %pip install numpy matplotlib',
+      'In Cell 2, paste or run the NOT Gate Perceptron Python code using Shift + Enter',
+      'Verify the printed output [1, 0] and inline Matplotlib decision boundary plot below the cell'
+    ],
     code: `import numpy as np
 import matplotlib.pyplot as plt
 
@@ -168,6 +195,15 @@ plt.show()`,
   q4: {
     filename: 'ann_keras_xor.ipynb',
     aim: 'To implement an Artificial Neural Network (ANN) using Keras and plot the training accuracy.',
+    packages: ['numpy', 'matplotlib', 'tensorflow'],
+    pipInstall: 'pip install numpy matplotlib tensorflow',
+    jupyterSteps: [
+      'Open terminal/Anaconda Prompt and install Jupyter + dependencies: pip install notebook numpy matplotlib tensorflow',
+      'Launch Jupyter Notebook: jupyter notebook (or upload the downloaded .ipynb file to Google Colab)',
+      'In Cell 1, run: %pip install numpy matplotlib tensorflow (skip if already installed in Colab)',
+      'In Cell 2, run the Keras Sequential XOR ANN code with Shift + Enter (trains for 500 epochs)',
+      'Check the predicted XOR matrix [[0], [1], [1], [0]] and the ANN Training Accuracy plot'
+    ],
     code: `import numpy as np
 import matplotlib.pyplot as plt
 from tensorflow import keras
@@ -219,6 +255,15 @@ plt.show()`,
   q5: {
     filename: 'cnn_mnist_classification.ipynb',
     aim: 'To implement image classification using a Convolutional Neural Network (CNN) with the MNIST handwritten digit dataset and plot the accuracy and loss.',
+    packages: ['tensorflow', 'matplotlib'],
+    pipInstall: 'pip install tensorflow matplotlib',
+    jupyterSteps: [
+      'Open terminal/Anaconda Prompt and install Jupyter + dependencies: pip install notebook tensorflow matplotlib',
+      'Launch Jupyter Notebook: jupyter notebook (or open the downloaded .ipynb in Google Colab with GPU runtime)',
+      'In Cell 1, run: %pip install tensorflow matplotlib',
+      'Ensure internet access on the first run so tf.keras.datasets.mnist.load_data() downloads MNIST automatically',
+      'In Cell 2, run the CNN code with Shift + Enter; wait 5 epochs to view Test Accuracy (~0.98) and Accuracy/Loss plots'
+    ],
     code: `import tensorflow as tf
 import matplotlib.pyplot as plt
 
@@ -297,6 +342,15 @@ plt.show()`,
   q6: {
     filename: 'cnn_cat_vs_dog.ipynb',
     aim: 'To automatically download the Dogs vs Cats dataset using kagglehub and implement binary object recognition using a Convolutional Neural Network (CNN).',
+    packages: ['kagglehub', 'tensorflow'],
+    pipInstall: 'pip install kagglehub tensorflow',
+    jupyterSteps: [
+      'Open terminal/Anaconda Prompt and install Jupyter + dependencies: pip install notebook kagglehub tensorflow',
+      'Launch Jupyter Notebook: jupyter notebook (or open the downloaded .ipynb in Google Colab with GPU runtime)',
+      'In Cell 1, run: %pip install kagglehub tensorflow',
+      'Ensure internet connection so kagglehub.dataset_download("salader/dogs-vs-cats") downloads the dataset directly',
+      'In Cell 2, run the CNN code with Shift + Enter to train for 5 epochs and print "Cat vs Dog Recognition Completed!"'
+    ],
     code: `import kagglehub
 import tensorflow as tf
 from tensorflow.keras import layers, models
@@ -359,6 +413,15 @@ Cat vs Dog Recognition Completed!`,
   q7: {
     filename: 'lenet_hyperparameters.ipynb',
     aim: 'To experiment with different hyperparameter values such as learning rate, batch size and number of epochs in the LeNet CNN architecture and plot the results.',
+    packages: ['tensorflow', 'matplotlib'],
+    pipInstall: 'pip install tensorflow matplotlib',
+    jupyterSteps: [
+      'Open terminal/Anaconda Prompt and install Jupyter + dependencies: pip install notebook tensorflow matplotlib',
+      'Launch Jupyter Notebook: jupyter notebook (Google Colab GPU is recommended since 9 model runs execute)',
+      'In Cell 1, run: %pip install tensorflow matplotlib',
+      'In Cell 2, run the LeNet hyperparameter grid loop with Shift + Enter (tests 3 learning rates × 3 batch sizes)',
+      'Wait for all 9 runs to finish and inspect the printed accuracies and Validation Accuracy vs Batch Size plot'
+    ],
     note: 'To experiment with different numbers of epochs, change epochs = 5 to epochs = 10 or epochs = 15 and compare the results.',
     code: `import tensorflow as tf
 import matplotlib.pyplot as plt
@@ -469,6 +532,15 @@ LR: 0.1  Batch: 128 Accuracy: ~0.9730`,
   q8: {
     filename: 'rnn_time_series.ipynb',
     aim: 'To implement a Recurrent Neural Network (RNN) for time series data prediction and plot the actual and predicted values.',
+    packages: ['numpy', 'matplotlib', 'tensorflow'],
+    pipInstall: 'pip install numpy matplotlib tensorflow',
+    jupyterSteps: [
+      'Open terminal/Anaconda Prompt and install Jupyter + dependencies: pip install notebook numpy matplotlib tensorflow',
+      'Launch Jupyter Notebook: jupyter notebook (or upload the downloaded .ipynb file to Google Colab)',
+      'In Cell 1, run: %pip install numpy matplotlib tensorflow',
+      'In Cell 2, run the SimpleRNN sine-wave time series code using Shift + Enter (trains for 30 epochs)',
+      'Inspect the inline Matplotlib plot comparing Actual Values vs Predicted Values'
+    ],
     code: `import numpy as np
 import matplotlib.pyplot as plt
 from tensorflow.keras.models import Sequential
@@ -538,6 +610,15 @@ Predictions Generated Successfully`,
   q9: {
     filename: 'rnn_imdb_classification.ipynb',
     aim: 'To implement text classification using a Recurrent Neural Network (RNN) on the IMDB movie review dataset to classify reviews as positive or negative.',
+    packages: ['tensorflow', 'matplotlib'],
+    pipInstall: 'pip install tensorflow matplotlib',
+    jupyterSteps: [
+      'Open terminal/Anaconda Prompt and install Jupyter + dependencies: pip install notebook tensorflow matplotlib',
+      'Launch Jupyter Notebook: jupyter notebook (or open the downloaded .ipynb in Google Colab)',
+      'In Cell 1, run: %pip install tensorflow matplotlib',
+      'Ensure internet access on the first run so imdb.load_data(num_words=10000) downloads the IMDB dataset automatically',
+      'In Cell 2, run the SimpleRNN code with Shift + Enter to train 3 epochs and view Test Accuracy + Accuracy/Loss plots'
+    ],
     code: `import tensorflow as tf
 import matplotlib.pyplot as plt
 from tensorflow.keras.datasets import imdb
@@ -634,6 +715,15 @@ Test Accuracy: Varies depending on training`,
   q10: {
     filename: 'lstm_imdb_classification.ipynb',
     aim: 'To implement text classification using Long Short-Term Memory (LSTM) on the IMDB movie review dataset to classify reviews as positive or negative.',
+    packages: ['tensorflow', 'matplotlib'],
+    pipInstall: 'pip install tensorflow matplotlib',
+    jupyterSteps: [
+      'Open terminal/Anaconda Prompt and install Jupyter + dependencies: pip install notebook tensorflow matplotlib',
+      'Launch Jupyter Notebook: jupyter notebook (or open the downloaded .ipynb in Google Colab)',
+      'In Cell 1, run: %pip install tensorflow matplotlib',
+      'Ensure internet access on the first run so imdb.load_data(num_words=10000) downloads the IMDB dataset automatically',
+      'In Cell 2, run the LSTM code with Shift + Enter to train 3 epochs and view Test Accuracy + Accuracy/Loss plots'
+    ],
     code: `import tensorflow as tf
 import matplotlib.pyplot as plt
 from tensorflow.keras.datasets import imdb
@@ -739,6 +829,15 @@ Test Accuracy: Varies depending on training`,
   q11: {
     filename: 'autoencoder_mnist.ipynb',
     aim: 'To implement an Autoencoder Neural Network for encoding and decoding real-world data using the MNIST handwritten digit dataset.',
+    packages: ['tensorflow', 'matplotlib', 'numpy'],
+    pipInstall: 'pip install tensorflow matplotlib numpy',
+    jupyterSteps: [
+      'Open terminal/Anaconda Prompt and install Jupyter + dependencies: pip install notebook tensorflow matplotlib numpy',
+      'Launch Jupyter Notebook: jupyter notebook (or open the downloaded .ipynb in Google Colab)',
+      'In Cell 1, run: %pip install tensorflow matplotlib numpy',
+      'In Cell 2, run the Autoencoder code with Shift + Enter (loads MNIST automatically and trains for 10 epochs)',
+      'View the Original vs Decoded digits grid, Autoencoder Loss curve, and Encoded Data Shape (10000, 32)'
+    ],
     code: `import tensorflow as tf
 import matplotlib.pyplot as plt
 import numpy as np
@@ -849,6 +948,15 @@ print("Encoded Data Shape:", encoded_images.shape)`,
   q12: {
     filename: 'activation_functions.ipynb',
     aim: 'To implement four activation functions — ReLU, Tanh, Softmax and Sigmoid — using mathematical formulas without using inbuilt activation functions.',
+    packages: ['numpy', 'matplotlib'],
+    pipInstall: 'pip install numpy matplotlib',
+    jupyterSteps: [
+      'Open terminal/Anaconda Prompt and install Jupyter + dependencies: pip install notebook numpy matplotlib',
+      'Launch Jupyter Notebook: jupyter notebook (or click "Download .ipynb" above and open it in Jupyter / Google Colab)',
+      'In Cell 1, run: %pip install numpy matplotlib',
+      'In Cell 2, run the activation functions code with Shift + Enter',
+      'Inspect the 2×2 Matplotlib subplot (ReLU, Tanh, Sigmoid, Softmax) and printed sample outputs'
+    ],
     note: 'Softmax is applied to a vector of values, not independently to each input. In this program, the four activation functions are implemented using NumPy mathematical operations, without using TensorFlow or Keras activation functions.',
     code: `import numpy as np
 import matplotlib.pyplot as plt

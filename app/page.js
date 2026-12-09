@@ -180,19 +180,69 @@ export default function Home() {
         }
     };
 
-    const downloadNotebook = (codeText, filename) => {
-        const lines = codeText.split('\n').map((line, idx, arr) =>
+    const toNotebookSource = (text) =>
+        text.split('\n').map((line, idx, arr) =>
             idx === arr.length - 1 ? line : line + '\n'
         );
 
+    const downloadNotebook = (question, answer) => {
+        const pkgList = answer.packages?.join(' ') || '';
+        const pipCmd = answer.pipInstall || `pip install ${pkgList}`;
+        const stepsMarkdown = (answer.jupyterSteps || [])
+            .map((step, i) => `${i + 1}. ${step}`)
+            .join('\n');
+
+        const introMd = [
+            `# ${question.fullName}`,
+            '',
+            `**Aim:** ${answer.aim || question.description}`,
+            '',
+            `### Required Python Modules`,
+            `\`${pipCmd}\``,
+            '',
+            `### Jupyter Notebook Execution Instructions`,
+            stepsMarkdown
+        ].join('\n');
+
+        const installCode = [
+            `# Run this cell once to install required modules in Jupyter Notebook / Colab`,
+            `%pip install ${pkgList}`
+        ].join('\n');
+
+        const outroMd = [
+            `### Expected Output`,
+            '```text',
+            answer.output || '',
+            '```',
+            '',
+            answer.result ? `**Result:** ${answer.result}` : ''
+        ].join('\n');
+
         const notebookData = {
             cells: [
+                {
+                    cell_type: "markdown",
+                    metadata: {},
+                    source: toNotebookSource(introMd)
+                },
                 {
                     cell_type: "code",
                     execution_count: null,
                     metadata: {},
                     outputs: [],
-                    source: lines
+                    source: toNotebookSource(installCode)
+                },
+                {
+                    cell_type: "code",
+                    execution_count: null,
+                    metadata: {},
+                    outputs: [],
+                    source: toNotebookSource(answer.code)
+                },
+                {
+                    cell_type: "markdown",
+                    metadata: {},
+                    source: toNotebookSource(outroMd)
                 }
             ],
             metadata: {
@@ -209,7 +259,9 @@ export default function Home() {
             nbformat_minor: 2
         };
 
-        const notebookName = filename.endsWith('.ipynb') ? filename : filename.replace(/\.py$/, '.ipynb');
+        const notebookName = answer.filename.endsWith('.ipynb')
+            ? answer.filename
+            : answer.filename.replace(/\.py$/, '.ipynb');
         const element = document.createElement("a");
         const file = new Blob([JSON.stringify(notebookData, null, 2)], { type: 'application/x-ipynb+json;charset=utf-8' });
         element.href = URL.createObjectURL(file);
@@ -280,6 +332,21 @@ export default function Home() {
                 `;
 
                 if (answer) {
+                    if (answer.pipInstall) {
+                        htmlContent += `
+                            <div style="font-size: 9px; text-transform: uppercase; color: #9a3412; margin-top: 6px; margin-bottom: 3px; font-weight: bold;">
+                                Jupyter Notebook Setup &amp; Modules
+                            </div>
+                            <pre style="background-color: #fff7ed; color: #9a3412; border: 1px solid #fdba74; border-radius: 4px; padding: 6px 8px; font-family: monospace; font-size: 9px; margin: 0 0 6px 0;">${escapeHtml(answer.pipInstall)}</pre>
+                        `;
+                    }
+                    if (answer.jupyterSteps?.length) {
+                        htmlContent += `
+                            <ol style="margin: 0 0 8px 16px; padding: 0; font-size: 9px; color: #334155;">
+                                ${answer.jupyterSteps.map(s => `<li>${escapeHtml(s)}</li>`).join('')}
+                            </ol>
+                        `;
+                    }
                     htmlContent += `
                         <div style="font-size: 9px; text-transform: uppercase; color: #475569; margin-top: 6px; margin-bottom: 3px; font-weight: bold;">
                             Python Source Code (${escapeHtml(answer.filename)})
@@ -635,6 +702,40 @@ export default function Home() {
                                 </div>
                             )}
 
+                            {/* Jupyter Notebook Execution Instructions */}
+                            {answerEntry.jupyterSteps && (
+                                <div className={styles.jupyterBox}>
+                                    <div className={styles.jupyterHeader}>
+                                        <span className={styles.jupyterTitle}>📓 Jupyter Notebook Execution Instructions</span>
+                                        {answerEntry.packages && (
+                                            <div className={styles.pkgPills}>
+                                                {answerEntry.packages.map((pkg) => (
+                                                    <span key={pkg} className={styles.pkgPill}>{pkg}</span>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {answerEntry.pipInstall && (
+                                        <div className={styles.pipCommandBar}>
+                                            <code className={styles.pipCommandText}>{answerEntry.pipInstall}</code>
+                                            <button
+                                                onClick={() => copyToClipboard(answerEntry.pipInstall, 'pip')}
+                                                className={`${styles.copyButton} ${styles.smallCopyButton} ${copied === 'pip' ? styles.copied : ''}`}
+                                            >
+                                                {copied === 'pip' ? 'Copied!' : 'Copy pip'}
+                                            </button>
+                                        </div>
+                                    )}
+
+                                    <ol className={styles.stepsList}>
+                                        {answerEntry.jupyterSteps.map((step, sIdx) => (
+                                            <li key={sIdx}>{step}</li>
+                                        ))}
+                                    </ol>
+                                </div>
+                            )}
+
                             {/* Source Code Section */}
                             <div className={styles.implementationHeader}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -665,7 +766,7 @@ export default function Home() {
                                             Download .py
                                         </button>
                                         <button
-                                            onClick={() => downloadNotebook(answerEntry.code, answerEntry.filename)}
+                                            onClick={() => downloadNotebook(currentQuestion, answerEntry)}
                                             className={styles.downloadButton}
                                         >
                                             Download .ipynb
