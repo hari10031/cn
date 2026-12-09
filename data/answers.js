@@ -1,1573 +1,990 @@
 export const answersData = {
-  set1: {
-    q1: {
-      aim: 'To implement Java RMI with a Calculator remote object offering add, subtract, multiply, and divide operations, and invoke each method from a remote client.',
-      files: [
-        {
-          filename: 'Calculator.java',
-          language: 'Java (Remote Interface)',
-          code: `import java.rmi.*;
+  q1: {
+    filename: 'perceptron_or_gate.ipynb',
+    aim: 'To implement the Perceptron Learning Algorithm for an OR logic gate and plot the results.',
+    code: `import numpy as np
+import matplotlib.pyplot as plt
 
-public interface Calculator extends Remote {
-    int add(int a, int b) throws RemoteException;
-    int subtract(int a, int b) throws RemoteException;
-    int multiply(int a, int b) throws RemoteException;
-    int divide(int a, int b) throws RemoteException;
-}`
-        },
-        {
-          filename: 'CalculatorImpl.java',
-          language: 'Java (Remote Object)',
-          code: `import java.rmi.*;
-import java.rmi.server.*;
+# OR gate inputs and outputs
+X = np.array([[0,0], [0,1], [1,0], [1,1]])
+y = np.array([0, 1, 1, 1])
 
-public class CalculatorImpl extends UnicastRemoteObject implements Calculator {
-    CalculatorImpl() throws RemoteException {}
+w = np.zeros(2)
+b = 0
+lr = 0.1
 
-    public int add(int a, int b) { return a + b; }
-    public int subtract(int a, int b) { return a - b; }
-    public int multiply(int a, int b) { return a * b; }
-    public int divide(int a, int b) { return a / b; }
-}`
-        },
-        {
-          filename: 'CalculatorServer.java',
-          language: 'Java (Server)',
-          code: `import java.rmi.*;
+# Training
+for epoch in range(10):
+    for i in range(4):
+        net = np.dot(X[i], w) + b
+        pred = 1 if net >= 0 else 0
+        error = y[i] - pred
+        w += lr * error * X[i]
+        b += lr * error
 
-public class CalculatorServer {
-    public static void main(String[] args) {
-        try {
-            Calculator c = new CalculatorImpl();
-            Naming.rebind("Calculator", c);
-            System.out.println("Server Ready");
-        } catch (Exception e) {
-            System.out.println(e);
-        }
-    }
-}`
-        },
-        {
-          filename: 'CalculatorClient.java',
-          language: 'Java (Client)',
-          code: `import java.rmi.*;
+# Prediction
+predictions = []
+for x in X:
+    predictions.append(1 if np.dot(x, w) + b >= 0 else 0)
 
-public class CalculatorClient {
-    public static void main(String[] args) {
-        try {
-            Calculator c = (Calculator) Naming.lookup("rmi://localhost/Calculator");
+print("OR Gate Output:", predictions)
 
-            System.out.println("Addition: " + c.add(10, 5));
-            System.out.println("Subtraction: " + c.subtract(10, 5));
-            System.out.println("Multiplication: " + c.multiply(10, 5));
-            System.out.println("Division: " + c.divide(10, 5));
-        } catch (Exception e) {
-            System.out.println(e);
-        }
-    }
-}`
-        }
-      ],
-      steps: [
-        'Compile all Java files: javac *.java',
-        'Start the RMI registry in a terminal: rmiregistry',
-        'Run the server in a second terminal: java CalculatorServer',
-        'Run the client in a third terminal: java CalculatorClient'
-      ],
-      output: `Server:
-Server Ready
+# Plot
+plt.scatter(X[:,0], X[:,1], c=y, cmap='coolwarm', s=100)
+x = np.linspace(-0.5, 1.5, 100)
+plt.plot(x, (-w[0]*x-b)/w[1], 'g-', label='Decision Boundary')
 
-Client:
-Addition: 15
-Subtraction: 5
-Multiplication: 50
-Division: 2`,
-      result: 'Successfully implemented Java RMI Calculator and invoked all four remote methods from the client.'
+plt.xlabel("Input 1")
+plt.ylabel("Input 2")
+plt.title("Perceptron Learning - OR Gate")
+plt.legend()
+plt.grid()
+plt.show()`,
+    output: `OR Gate Output: [0, 1, 1, 1]`,
+    table: {
+      title: 'OR Gate Truth Table',
+      headers: ['Input 1', 'Input 2', 'Output'],
+      rows: [
+        ['0', '0', '0'],
+        ['0', '1', '1'],
+        ['1', '0', '1'],
+        ['1', '1', '1']
+      ]
     },
-    q2: {
-      aim: 'To create a Cassandra keyspace and a Student table (id, name, branch, marks), and perform INSERT, SELECT, UPDATE, and DELETE operations.',
-      files: [
-        {
-          filename: 'student_crud.cql',
-          language: 'Cassandra CQL',
-          code: `-- 1. Create Keyspace
-CREATE KEYSPACE college
-WITH replication = {
-    'class': 'SimpleStrategy',
-    'replication_factor': 1
-};
-
-USE college;
-
--- 2. Create Student Table
-CREATE TABLE Student (
-    id int PRIMARY KEY,
-    name text,
-    branch text,
-    marks int
-);
-
--- 3. Insert Operation
-INSERT INTO Student (id, name, branch, marks)
-VALUES (1, 'Rahul', 'CSE', 90);
-
--- 4. Select Operation
-SELECT * FROM Student;
-
--- 5. Update Operation
-UPDATE Student
-SET marks = 95
-WHERE id = 1;
-
-SELECT * FROM Student;
-
--- 6. Delete Operation
-DELETE FROM Student
-WHERE id = 1;
-
-SELECT * FROM Student;`
-        }
-      ],
-      steps: [
-        'Start the Cassandra service and launch CQL shell: cqlsh',
-        'Create the keyspace college and switch to it using USE college;',
-        'Create the Student table with id as PRIMARY KEY',
-        'Execute INSERT, SELECT, UPDATE, and DELETE queries sequentially'
-      ],
-      output: `After Insert (SELECT * FROM Student;):
- id | branch | marks | name
-----+--------+-------+-------
-  1 |    CSE |    90 | Rahul
-
-(1 rows)
-
-After Update (SELECT * FROM Student;):
- id | branch | marks | name
-----+--------+-------+-------
-  1 |    CSE |    95 | Rahul
-
-(1 rows)
-
-After Delete (SELECT * FROM Student;):
- id | branch | marks | name
-----+--------+-------+-------
-
-(0 rows)`,
-      result: 'Successfully created a Cassandra keyspace and Student table and performed INSERT, SELECT, UPDATE, and DELETE operations.'
-    }
+    plotType: 'or_gate',
+    result: 'The Perceptron Learning Algorithm successfully learns the OR gate and produces the correct output for all four input combinations.'
   },
 
-  set2: {
-    q1: {
-      aim: 'To implement a multi-client chat server using Java sockets where messages sent by one client are broadcast to all connected clients.',
-      files: [
-        {
-          filename: 'ChatServer.java',
-          language: 'Java (Server)',
-          code: `import java.io.*;
-import java.net.*;
-import java.util.*;
+  q2: {
+    filename: 'perceptron_and_gate.ipynb',
+    aim: 'To implement the Perceptron Learning Algorithm for an AND logic gate and plot the results.',
+    code: `import numpy as np
+import matplotlib.pyplot as plt
 
-class ChatServer {
-    static Vector<DataOutputStream> clients = new Vector<>();
+# AND gate inputs and outputs
+X = np.array([[0,0], [0,1], [1,0], [1,1]])
+y = np.array([0, 0, 0, 1])
 
-    public static void main(String[] args) throws Exception {
-        ServerSocket ss = new ServerSocket(3333);
-        System.out.println("Server Started...");
+w = np.zeros(2)
+b = 0
+lr = 0.1
 
-        while (true) {
-            Socket s = ss.accept();
-            DataOutputStream dos = new DataOutputStream(s.getOutputStream());
-            clients.add(dos);
+# Training
+for epoch in range(10):
+    for i in range(4):
+        net = np.dot(X[i], w) + b
+        pred = 1 if net >= 0 else 0
+        error = y[i] - pred
+        w += lr * error * X[i]
+        b += lr * error
 
-            new Thread(() -> {
-                try {
-                    DataInputStream dis = new DataInputStream(s.getInputStream());
-                    String msg;
+# Prediction
+predictions = []
+for x in X:
+    predictions.append(1 if np.dot(x, w) + b >= 0 else 0)
 
-                    while (!(msg = dis.readUTF()).equals("stop")) {
-                        System.out.println(msg);
-                        for (DataOutputStream c : clients) {
-                            c.writeUTF(msg);
-                            c.flush();
-                        }
-                    }
+print("AND Gate Output:", predictions)
 
-                    clients.remove(dos);
-                    s.close();
-                } catch (Exception e) {}
-            }).start();
-        }
-    }
-}`
-        },
-        {
-          filename: 'ChatClient.java',
-          language: 'Java (Client)',
-          code: `import java.io.*;
-import java.net.*;
+# Plot
+plt.scatter(X[:,0], X[:,1], c=y, cmap='coolwarm', s=100)
+x = np.linspace(-0.5, 1.5, 100)
+plt.plot(x, (-w[0]*x-b)/w[1], 'g-', label='Decision Boundary')
 
-class ChatClient {
-    public static void main(String[] args) throws Exception {
-        Socket s = new Socket("localhost", 3333);
-        DataInputStream dis = new DataInputStream(s.getInputStream());
-        DataOutputStream dos = new DataOutputStream(s.getOutputStream());
-        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-
-        new Thread(() -> {
-            try {
-                while (true)
-                    System.out.println("Message: " + dis.readUTF());
-            } catch (Exception e) {}
-        }).start();
-
-        String msg;
-        while (!(msg = br.readLine()).equals("stop")) {
-            dos.writeUTF(msg);
-            dos.flush();
-        }
-
-        s.close();
-    }
-}`
-        }
-      ],
-      steps: [
-        'Compile both programs: javac ChatServer.java ChatClient.java',
-        'Run the server: java ChatServer',
-        'Open multiple terminals and run: java ChatClient',
-        'Type messages in any client terminal to broadcast to all connected clients',
-        'Type stop to exit a client'
-      ],
-      output: `Server:
-Server Started...
-Hello everyone!
-Hi from Client 2
-
-Client 1:
-Hello everyone!
-Message: Hello everyone!
-Message: Hi from Client 2
-
-Client 2:
-Message: Hello everyone!
-Hi from Client 2
-Message: Hi from Client 2`,
-      result: 'Successfully implemented a multi-client chat server using Java sockets where messages sent by one client are broadcast to all connected clients.'
+plt.xlabel("Input 1")
+plt.ylabel("Input 2")
+plt.title("Perceptron Learning - AND Gate")
+plt.legend()
+plt.grid()
+plt.show()`,
+    output: `AND Gate Output: [0, 0, 0, 1]`,
+    table: {
+      title: 'AND Gate Truth Table',
+      headers: ['Input 1', 'Input 2', 'Output'],
+      rows: [
+        ['0', '0', '0'],
+        ['0', '1', '0'],
+        ['1', '0', '0'],
+        ['1', '1', '1']
+      ]
     },
-    q2: {
-      aim: 'To write a Hadoop MapReduce Word Count program in Java that counts the occurrences of each word across a collection of text files.',
-      files: [
-        {
-          filename: 'WordCount.java',
-          language: 'Java (Hadoop MapReduce)',
-          code: `import java.io.*;
-import java.util.*;
-import org.apache.hadoop.conf.Configuration;
-import org.apache.hadoop.fs.Path;
-import org.apache.hadoop.io.*;
-import org.apache.hadoop.mapreduce.*;
-import org.apache.hadoop.mapreduce.lib.input.*;
-import org.apache.hadoop.mapreduce.lib.output.*;
-
-public class WordCount {
-
-    public static class Map extends Mapper<LongWritable, Text, Text, IntWritable> {
-        public void map(LongWritable key, Text value, Context context)
-                throws IOException, InterruptedException {
-            StringTokenizer st = new StringTokenizer(value.toString());
-            while (st.hasMoreTokens()) {
-                context.write(new Text(st.nextToken()), new IntWritable(1));
-            }
-        }
-    }
-
-    public static class Reduce extends Reducer<Text, IntWritable, Text, IntWritable> {
-        public void reduce(Text key, Iterable<IntWritable> values, Context context)
-                throws IOException, InterruptedException {
-            int sum = 0;
-            for (IntWritable val : values)
-                sum += val.get();
-
-            context.write(key, new IntWritable(sum));
-        }
-    }
-
-    public static void main(String[] args) throws Exception {
-        Configuration conf = new Configuration();
-        Job job = Job.getInstance(conf, "Word Count");
-
-        job.setJarByClass(WordCount.class);
-        job.setMapperClass(Map.class);
-        job.setReducerClass(Reduce.class);
-
-        job.setOutputKeyClass(Text.class);
-        job.setOutputValueClass(IntWritable.class);
-
-        FileInputFormat.addInputPath(job, new Path(args[0]));
-        FileOutputFormat.setOutputPath(job, new Path(args[1]));
-
-        System.exit(job.waitForCompletion(true) ? 0 : 1);
-    }
-}`
-        }
-      ],
-      steps: [
-        'Compile WordCount.java with Hadoop classpath and export as WordCount.jar',
-        'Upload text files to HDFS: hadoop fs -put input.txt /input',
-        'Run the MapReduce job: hadoop jar WordCount.jar WordCount /input /output',
-        'View the output: hadoop fs -cat /output/part-r-00000'
-      ],
-      output: `Input (input.txt):
-hello world
-hello hadoop
-
-Output (/output/part-r-00000):
-hadoop  1
-hello   2
-world   1`,
-      result: 'Successfully implemented a Hadoop MapReduce Word Count program to count the occurrences of each word in text files.'
-    }
+    plotType: 'and_gate',
+    result: 'The Perceptron Learning Algorithm successfully learns the AND gate and produces the correct output for all four input combinations.'
   },
 
-  set3: {
-    q1: {
-      aim: 'To implement an FTP server and client using Java sockets where the client uploads a text file to the server and the server confirms receipt.',
-      files: [
-        {
-          filename: 'FTPServerDemo.java',
-          language: 'Java (FTP Server)',
-          code: `import java.io.*;
-import java.net.*;
+  q3: {
+    filename: 'perceptron_not_gate.ipynb',
+    aim: 'To implement the Perceptron Learning Algorithm for a NOT logic gate and plot the results.',
+    code: `import numpy as np
+import matplotlib.pyplot as plt
 
-public class FTPServerDemo {
-    public static void main(String[] args) throws Exception {
-        ServerSocket ss = new ServerSocket(2000);
-        System.out.println("Server Waiting...");
+# NOT gate inputs and outputs
+X = np.array([[0], [1]])
+y = np.array([1, 0])
 
-        Socket s = ss.accept();
-        DataInputStream dis = new DataInputStream(s.getInputStream());
+w = np.zeros(1)
+b = 0
+lr = 0.1
 
-        String fname = dis.readUTF();
-        FileOutputStream fos = new FileOutputStream("Server_" + fname);
+# Training
+for epoch in range(10):
+    for i in range(2):
+        net = np.dot(X[i], w) + b
+        pred = 1 if net >= 0 else 0
+        error = y[i] - pred
+        w += lr * error * X[i]
+        b += lr * error
 
-        int ch;
-        while ((ch = dis.read()) != -1)
-            fos.write(ch);
+# Prediction
+predictions = []
+for x in X:
+    predictions.append(1 if np.dot(x, w) + b >= 0 else 0)
 
-        fos.close();
-        System.out.println("File Received Successfully");
+print("NOT Gate Output:", predictions)
 
-        s.close();
-        ss.close();
-    }
-}`
-        },
-        {
-          filename: 'FTPClientDemo.java',
-          language: 'Java (FTP Client)',
-          code: `import java.io.*;
-import java.net.*;
-import java.util.*;
+# Plot
+plt.scatter(X[:,0], y, c='blue', s=100)
+x = np.linspace(-0.5, 1.5, 100)
+plt.plot(x, -b/w[0] * np.ones(100), 'r-', label='Decision Boundary')
 
-public class FTPClientDemo {
-    public static void main(String[] args) throws Exception {
-        Socket s = new Socket("localhost", 2000);
-        DataOutputStream dos = new DataOutputStream(s.getOutputStream());
-        Scanner sc = new Scanner(System.in);
-
-        System.out.println("Enter file name:");
-        String fname = sc.nextLine();
-
-        dos.writeUTF(fname);
-
-        FileInputStream fis = new FileInputStream(fname);
-        int ch;
-        while ((ch = fis.read()) != -1)
-            dos.write(ch);
-
-        fis.close();
-        dos.flush();
-
-        System.out.println("File Uploaded Successfully");
-        s.close();
-    }
-}`
-        }
-      ],
-      steps: [
-        'Create a sample text file (e.g., test.txt) in the client directory',
-        'Compile both programs: javac FTPServerDemo.java FTPClientDemo.java',
-        'Run the server: java FTPServerDemo',
-        'Run the client in another terminal: java FTPClientDemo',
-        'Enter the text filename (e.g., test.txt) in the client'
-      ],
-      output: `Client:
-Enter file name:
-test.txt
-File Uploaded Successfully
-
-Server:
-Server Waiting...
-File Received Successfully`,
-      result: 'Successfully implemented an FTP client-server program to upload a text file from the client to the server.'
+plt.xlabel("Input")
+plt.ylabel("Output")
+plt.title("Perceptron Learning - NOT Gate")
+plt.legend()
+plt.grid()
+plt.show()`,
+    output: `NOT Gate Output: [1, 0]`,
+    table: {
+      title: 'NOT Gate Truth Table',
+      headers: ['Input', 'Output'],
+      rows: [
+        ['0', '1'],
+        ['1', '0']
+      ]
     },
-    q2: {
-      aim: 'To connect to a cloud-hosted MySQL database using Java JDBC, create an Employee table, insert 5 records, and retrieve them with a SELECT query.',
-      files: [
-        {
-          filename: 'EmployeeDB.java',
-          language: 'Java (JDBC)',
-          code: `import java.sql.*;
-
-public class EmployeeDB {
-    public static void main(String[] args) {
-        try {
-            Connection con = DriverManager.getConnection(
-                "jdbc:mysql://cloud-host:3306/company",
-                "root", "password"
-            );
-
-            Statement st = con.createStatement();
-
-            st.executeUpdate("CREATE TABLE Employee (" +
-                "id INT PRIMARY KEY, name VARCHAR(50), salary INT)");
-
-            st.executeUpdate("INSERT INTO Employee VALUES " +
-                "(1,'Rahul',30000),(2,'Priya',35000)," +
-                "(3,'Arun',40000),(4,'Sneha',45000)," +
-                "(5,'Kiran',50000)");
-
-            ResultSet rs = st.executeQuery("SELECT * FROM Employee");
-
-            while (rs.next()) {
-                System.out.println(rs.getInt(1) + " " +
-                    rs.getString(2) + " " + rs.getInt(3));
-            }
-
-            con.close();
-        } catch (Exception e) {
-            System.out.println(e);
-        }
-    }
-}`
-        }
-      ],
-      steps: [
-        'Download/install the MySQL Connector/J JDBC driver and add it to your classpath',
-        'Replace cloud-host, root, and password with your cloud MySQL database credentials',
-        'Ensure the database exists on the cloud MySQL server: CREATE DATABASE company;',
-        'Compile and run: javac EmployeeDB.java && java -cp .:mysql-connector-j.jar EmployeeDB'
-      ],
-      output: `1 Rahul 30000
-2 Priya 35000
-3 Arun 40000
-4 Sneha 45000
-5 Kiran 50000`,
-      result: 'Successfully connected to a cloud MySQL database, created an Employee table, inserted five records, and retrieved them using SELECT.'
-    }
+    plotType: 'not_gate',
+    result: 'The Perceptron Learning Algorithm successfully learns the NOT gate and produces the correct output for both input combinations.'
   },
 
-  set4: {
-    q1: {
-      aim: 'To implement Two Phase Commit (2PC) with one coordinator and three participants where all participants vote COMMIT, displaying the prepare and commit phases.',
-      files: [
-        {
-          filename: 'TwoPhaseCommitDemo.java',
-          language: 'Java',
-          code: `import java.util.*;
+  q4: {
+    filename: 'ann_keras_xor.ipynb',
+    aim: 'To implement an Artificial Neural Network (ANN) using Keras and plot the training accuracy.',
+    code: `import numpy as np
+import matplotlib.pyplot as plt
+from tensorflow import keras
+from tensorflow.keras import layers
 
-class Participant {
-    String name;
+# Input and output data (XOR)
+X = np.array([[0,0], [0,1], [1,0], [1,1]])
+y = np.array([[0], [1], [1], [0]])
 
-    Participant(String name) {
-        this.name = name;
-    }
+# Create ANN model
+model = keras.Sequential([
+    layers.Dense(4, activation='relu', input_shape=(2,)),
+    layers.Dense(1, activation='sigmoid')
+])
 
-    boolean prepare() {
-        System.out.println(name + " received PREPARE");
-        System.out.println(name + " voted COMMIT");
-        return true;
-    }
+# Compile model
+model.compile(optimizer='adam',
+              loss='binary_crossentropy',
+              metrics=['accuracy'])
 
-    void commit() {
-        System.out.println(name + " COMMITTED");
-    }
+# Train model
+history = model.fit(X, y, epochs=500, verbose=0)
 
-    void rollback() {
-        System.out.println(name + " ROLLED BACK");
-    }
-}
+# Prediction
+print("Predicted Output:")
+print((model.predict(X) > 0.5).astype(int))
 
-class Coordinator {
-    public void execute() {
-        Participant[] p = {
-            new Participant("Node1"),
-            new Participant("Node2"),
-            new Participant("Node3")
-        };
-
-        System.out.println("--- Prepare Phase ---");
-        boolean allYes = true;
-
-        for (Participant node : p)
-            if (!node.prepare()) allYes = false;
-
-        System.out.println("--- Commit Phase ---");
-
-        if (allYes) {
-            System.out.println("Coordinator: Sending COMMIT");
-            for (Participant node : p)
-                node.commit();
-        } else {
-            System.out.println("Coordinator: Sending ROLLBACK");
-            for (Participant node : p)
-                node.rollback();
-        }
-    }
-}
-
-public class TwoPhaseCommitDemo {
-    public static void main(String[] args) {
-        System.out.println("Starting Transaction...");
-        new Coordinator().execute();
-    }
-}`
-        }
-      ],
-      steps: [
-        'Compile the program: javac TwoPhaseCommitDemo.java',
-        'Execute the program: java TwoPhaseCommitDemo'
-      ],
-      output: `Starting Transaction...
---- Prepare Phase ---
-Node1 received PREPARE
-Node1 voted COMMIT
-Node2 received PREPARE
-Node2 voted COMMIT
-Node3 received PREPARE
-Node3 voted COMMIT
---- Commit Phase ---
-Coordinator: Sending COMMIT
-Node1 COMMITTED
-Node2 COMMITTED
-Node3 COMMITTED`,
-      result: 'Successfully implemented Two Phase Commit with one coordinator and three participants. All participants voted COMMIT, so the transaction was committed.'
-    },
-    q2: {
-      aim: 'To serve a simple HTML web page using Node.js, deploy it on a cloud platform (Render), and access it via its public URL.',
-      files: [
-        {
-          filename: 'index.html',
-          language: 'HTML',
-          code: `<html>
-<head>
-    <title>My Web Page</title>
-</head>
-<body>
-    <h1>Welcome!</h1>
-    <p>My first cloud deployed web page.</p>
-</body>
-</html>`
-        },
-        {
-          filename: 'server.js',
-          language: 'JavaScript (Node.js)',
-          code: `const http = require('http');
-const fs = require('fs');
-
-http.createServer((req, res) => {
-    fs.readFile('index.html', (err, data) => {
-        res.writeHead(200, {'Content-Type': 'text/html'});
-        res.end(data);
-    });
-}).listen(process.env.PORT || 3000);
-
-console.log("Server running...");`
-        },
-        {
-          filename: 'package.json',
-          language: 'JSON',
-          code: `{
-  "name": "node-html-cloud",
-  "version": "1.0.0",
-  "scripts": {
-    "start": "node server.js"
-  }
-}`
-        }
-      ],
-      steps: [
-        'Run locally using: npm start and open http://localhost:3000',
-        'Upload index.html, server.js, and package.json to a GitHub repository',
-        'Open Render (https://render.com) and create a New Web Service',
-        'Connect your GitHub repository',
-        'Set Build Command: npm install and Start Command: npm start',
-        'Click Deploy and open the generated public Render URL'
-      ],
-      output: `Expected Webpage:
-Welcome!
-My first cloud deployed web page.
-
-Public URL Format:
-https://your-app-name.onrender.com`,
-      result: 'Successfully created a Node.js web server serving an HTML page and deployed it on a cloud platform with a public URL.'
-    }
+# Plot accuracy
+plt.plot(history.history['accuracy'])
+plt.title("ANN Training Accuracy")
+plt.xlabel("Epochs")
+plt.ylabel("Accuracy")
+plt.grid()
+plt.show()`,
+    output: `Predicted Output:
+[[0]
+ [1]
+ [1]
+ [0]]`,
+    architecture: [
+      { label: 'Input Layer', detail: 'Takes two input values (i₁, i₂)', tone: 'blue' },
+      { label: 'Hidden Layer', detail: 'Contains 4 neurons (h₁, h₂, h₃, h₄) with ReLU activation', tone: 'amber' },
+      { label: 'Output Layer', detail: 'Produces the final result (o) using Sigmoid activation', tone: 'emerald' }
+    ],
+    plotType: 'ann_keras',
+    result: 'Thus, an Artificial Neural Network was successfully implemented using Keras, trained on XOR data, and its training accuracy was plotted.'
   },
 
-  set5: {
-    q1: {
-      aim: 'To implement a UDP-based DNS server that resolves at least 5 domain names to their corresponding IP addresses, along with a client that queries it.',
-      files: [
-        {
-          filename: 'DNSServer.java',
-          language: 'Java (UDP Server)',
-          code: `import java.net.*;
-import java.io.*;
+  q5: {
+    filename: 'cnn_mnist_classification.ipynb',
+    aim: 'To implement image classification using a Convolutional Neural Network (CNN) with the MNIST handwritten digit dataset and plot the accuracy and loss.',
+    code: `import tensorflow as tf
+import matplotlib.pyplot as plt
 
-public class DNSServer {
-    public static void main(String[] args) throws Exception {
-        DatagramSocket ds = new DatagramSocket(5000);
+# Load MNIST dataset
+(X_train, y_train), (X_test, y_test) = tf.keras.datasets.mnist.load_data()
 
-        String[] domains = {
-            "google.com", "yahoo.com", "amazon.com",
-            "facebook.com", "microsoft.com"
-        };
-        String[] ips = {
-            "142.250.0.1", "98.137.11.163",
-            "205.251.242.103", "157.240.0.1",
-            "20.70.246.20"
-        };
+# Normalize images
+X_train = X_train / 255.0
+X_test = X_test / 255.0
 
-        System.out.println("DNS Server Started...");
+# Reshape images
+X_train = X_train.reshape(-1, 28, 28, 1)
+X_test = X_test.reshape(-1, 28, 28, 1)
 
-        while (true) {
-            byte[] b = new byte[1024];
-            DatagramPacket dp = new DatagramPacket(b, b.length);
-            ds.receive(dp);
+# Create CNN model
+model = tf.keras.Sequential([
+    tf.keras.layers.Conv2D(32, (3,3), activation='relu',
+                           input_shape=(28,28,1)),
+    tf.keras.layers.MaxPooling2D((2,2)),
+    tf.keras.layers.Flatten(),
+    tf.keras.layers.Dense(64, activation='relu'),
+    tf.keras.layers.Dense(10, activation='softmax')
+])
 
-            String domain = new String(dp.getData(), 0, dp.getLength());
-            String ip = "Domain Not Found";
+# Compile model
+model.compile(optimizer='adam',
+              loss='sparse_categorical_crossentropy',
+              metrics=['accuracy'])
 
-            for (int i = 0; i < domains.length; i++)
-                if (domains[i].equalsIgnoreCase(domain))
-                    ip = ips[i];
+# Train model
+history = model.fit(X_train, y_train,
+                    epochs=5, validation_data=(X_test, y_test))
 
-            byte[] reply = ip.getBytes();
-            ds.send(new DatagramPacket(reply, reply.length,
-                dp.getAddress(), dp.getPort()));
-        }
-    }
-}`
-        },
-        {
-          filename: 'DNSClient.java',
-          language: 'Java (UDP Client)',
-          code: `import java.net.*;
-import java.util.*;
+# Evaluate model
+loss, accuracy = model.evaluate(X_test, y_test)
+print("Test Accuracy:", accuracy)
 
-public class DNSClient {
-    public static void main(String[] args) throws Exception {
-        DatagramSocket ds = new DatagramSocket();
-        Scanner sc = new Scanner(System.in);
+# Plot accuracy and loss
+plt.figure(figsize=(10,4))
 
-        System.out.print("Enter domain name: ");
-        String domain = sc.nextLine();
+plt.subplot(1,2,1)
+plt.plot(history.history['accuracy'], label='Accuracy')
+plt.plot(history.history['val_accuracy'], label='Val Accuracy')
+plt.title("CNN Accuracy")
+plt.legend()
 
-        byte[] b = domain.getBytes();
-        InetAddress ip = InetAddress.getByName("localhost");
+plt.subplot(1,2,2)
+plt.plot(history.history['loss'], label='Loss')
+plt.plot(history.history['val_loss'], label='Val Loss')
+plt.title("CNN Loss")
+plt.legend()
 
-        ds.send(new DatagramPacket(b, b.length, ip, 5000));
-
-        byte[] reply = new byte[1024];
-        DatagramPacket dp = new DatagramPacket(reply, reply.length);
-        ds.receive(dp);
-
-        System.out.println("IP Address: " +
-            new String(dp.getData(), 0, dp.getLength()));
-
-        ds.close();
-    }
-}`
-        }
-      ],
-      steps: [
-        'Compile both files: javac DNSServer.java DNSClient.java',
-        'Run the DNS server: java DNSServer',
-        'Run the DNS client in another terminal: java DNSClient',
-        'Enter a supported domain name (google.com, yahoo.com, amazon.com, facebook.com, or microsoft.com)'
-      ],
-      output: `Server:
-DNS Server Started...
-
-Client:
-Enter domain name: google.com
-IP Address: 142.250.0.1`,
-      result: 'Successfully implemented a UDP-based DNS server resolving five domain names to IP addresses and a client that queries the server.'
-    },
-    q2: {
-      aim: 'To use Google Cloud Bigtable to create a table with column families, insert rows, and read the stored records back using the cbt CLI.',
-      files: [
-        {
-          filename: 'bigtable_operations.sh',
-          language: 'Google Cloud Shell (cbt CLI)',
-          code: `# Step 1: Create Table
-cbt -instance=student-instance createtable Student
-
-# Step 2: Create Column Families
-cbt -instance=student-instance createfamily Student personal
-cbt -instance=student-instance createfamily Student academic
-
-# Step 3: Insert Student Records
-cbt -instance=student-instance set Student 101 personal:name=Rahul
-cbt -instance=student-instance set Student 101 personal:age=20
-cbt -instance=student-instance set Student 101 academic:branch=CSE
-cbt -instance=student-instance set Student 101 academic:marks=90
-
-cbt -instance=student-instance set Student 102 personal:name=Priya
-cbt -instance=student-instance set Student 102 personal:age=21
-cbt -instance=student-instance set Student 102 academic:branch=ECE
-cbt -instance=student-instance set Student 102 academic:marks=85
-
-# Step 4: Read All Records
-cbt -instance=student-instance read Student
-
-# Step 5: Lookup Specific Row
-cbt -instance=student-instance lookup Student 101
-
-# Step 6: Verify Column Families
-cbt -instance=student-instance ls Student`
-        }
-      ],
-      steps: [
-        'Open Google Cloud Console, create/select a project, and enable the Cloud Bigtable API',
-        'Create a Bigtable instance named student-instance with a cluster',
-        'Open Cloud Shell and configure cbt authentication',
-        'Create the Student table and add two column families: personal and academic',
-        'Insert rows for row keys 101 and 102 using cbt set, then read them back with cbt read / cbt lookup'
-      ],
-      output: `101
-  personal:name = Rahul
-  personal:age = 20
-  academic:branch = CSE
-  academic:marks = 90
-
-102
-  personal:name = Priya
-  personal:age = 21
-  academic:branch = ECE
-  academic:marks = 85`,
-      result: 'Successfully created a Google Cloud Bigtable Student table with column families (personal, academic), inserted rows, and read them back.'
-    }
+plt.show()`,
+    output: `Test Accuracy: Approximately 0.98
+(Actual accuracy may vary depending on training and environment.)`,
+    architecture: [
+      { label: 'Input Image', detail: '28 × 28 × 1', tone: 'blue' },
+      { label: 'Convolution Layer', detail: '32 filters, ReLU', tone: 'emerald' },
+      { label: 'Max Pooling', detail: '2 × 2', tone: 'amber' },
+      { label: 'Flatten + Dense Layer', detail: '64 neurons, ReLU', tone: 'purple' },
+      { label: 'Output Layer', detail: '10 classes (0–9), Softmax', tone: 'rose' }
+    ],
+    explanation: [
+      'MNIST Dataset: Contains 60,000 training images and 10,000 testing images.',
+      'Normalization: Converts pixel values from 0–255 to 0–1.',
+      'Convolution: Extracts features from images.',
+      'Max Pooling: Reduces image dimensions.',
+      'Flatten: Converts feature maps into a one-dimensional array.',
+      'Dense Layer: Classifies handwritten digits.',
+      'Softmax: Predicts one of the 10 digit classes.'
+    ],
+    plotType: 'cnn_mnist',
+    result: 'Thus, image classification using CNN was successfully implemented with the MNIST dataset, and training accuracy and loss were plotted.'
   },
 
-  set6: {
-    q1: {
-      aim: 'To create a virtual machine instance using Oracle VirtualBox, connect to it via console or SSH, and display OS, CPU, memory, and disk details.',
-      files: [
-        {
-          filename: 'vm_system_details.sh',
-          language: 'Linux Shell Commands',
-          code: `# 1. Display OS & Kernel Details
-uname -a
-cat /etc/os-release
+  q6: {
+    filename: 'cnn_cat_vs_dog.ipynb',
+    aim: 'To implement object recognition using a Convolutional Neural Network (CNN) on the Cats vs Dogs dataset from Kaggle and plot the training accuracy and loss.',
+    note: 'First, download the Cats vs Dogs dataset from Kaggle (kaggle.com) and extract the PetImages folder into your working directory.',
+    code: `import tensorflow as tf
+import matplotlib.pyplot as plt
 
-# 2. Display CPU Details
-lscpu
+# Load dataset
+train_data = tf.keras.utils.image_dataset_from_directory(
+    "PetImages",
+    image_size=(128,128),
+    batch_size=32,
+    validation_split=0.2,
+    subset="training",
+    seed=123
+)
 
-# 3. Display Memory (RAM) Details
-free -h
+val_data = tf.keras.utils.image_dataset_from_directory(
+    "PetImages",
+    image_size=(128,128),
+    batch_size=32,
+    validation_split=0.2,
+    subset="validation",
+    seed=123
+)
 
-# 4. Display Disk Usage Details
-df -h
+# Create CNN model
+model = tf.keras.Sequential([
+    tf.keras.layers.Rescaling(1./255, input_shape=(128,128,3)),
+    tf.keras.layers.Conv2D(32, (3,3), activation='relu'),
+    tf.keras.layers.MaxPooling2D(2,2),
+    tf.keras.layers.Conv2D(64, (3,3), activation='relu'),
+    tf.keras.layers.MaxPooling2D(2,2),
+    tf.keras.layers.Flatten(),
+    tf.keras.layers.Dense(128, activation='relu'),
+    tf.keras.layers.Dense(1, activation='sigmoid')
+])
 
-# 5. Combined System Summary
-hostname
-uname -r
-lscpu
-free -h
-df -h`
-        }
-      ],
-      steps: [
-        'Open Oracle VirtualBox and click New to create a VM named "Ubuntu VM"',
-        'Select Type: Linux, Version: Ubuntu (64-bit)',
-        'Allocate RAM: 2 GB, CPU: 2 cores, Hard Disk: 20 GB',
-        'Attach the Ubuntu ISO image, start the VM, and complete Ubuntu installation',
-        'Connect to the VM via terminal console or SSH (ssh user@vm-ip)',
-        'Run uname -a, cat /etc/os-release, lscpu, free -h, and df -h to inspect system details'
-      ],
-      output: `Operating System: Ubuntu Linux
-Architecture: x86_64
+# Compile model
+model.compile(optimizer='adam',
+              loss='binary_crossentropy',
+              metrics=['accuracy'])
 
-CPU:
-CPU(s): 2
-Architecture: x86_64
+# Train model
+history = model.fit(train_data, validation_data=val_data, epochs=5)
 
-Memory:
-Total: 2.0 GB
-Used: 800 MB
-Available: 1.2 GB
+# Plot accuracy and loss
+plt.figure(figsize=(10,4))
 
-Disk:
-Total: 20 GB`,
-      result: 'Successfully created a virtual machine using VirtualBox, connected to it via console/SSH, and displayed OS, CPU, memory, and disk details.'
-    },
-    q2: {
-      aim: 'To implement a Hadoop MapReduce program that filters and counts only the words starting with a specified letter in a large text file.',
-      files: [
-        {
-          filename: 'LetterWordCount.java',
-          language: 'Java (Hadoop MapReduce)',
-          code: `import java.io.*;
-import java.util.*;
-import org.apache.hadoop.conf.Configuration;
-import org.apache.hadoop.fs.Path;
-import org.apache.hadoop.io.*;
-import org.apache.hadoop.mapreduce.*;
-import org.apache.hadoop.mapreduce.lib.input.*;
-import org.apache.hadoop.mapreduce.lib.output.*;
+plt.subplot(1,2,1)
+plt.plot(history.history['accuracy'], label='Training Accuracy')
+plt.plot(history.history['val_accuracy'], label='Validation Accuracy')
+plt.title('Model Accuracy')
+plt.legend()
 
-public class LetterWordCount {
+plt.subplot(1,2,2)
+plt.plot(history.history['loss'], label='Training Loss')
+plt.plot(history.history['val_loss'], label='Validation Loss')
+plt.title('Model Loss')
+plt.legend()
 
-    public static class Map extends Mapper<LongWritable, Text, Text, IntWritable> {
-        private char targetLetter;
+plt.show()`,
+    output: `Found images belonging to 2 classes.
+Epoch 1/5
+Epoch 2/5
+Epoch 3/5
+Epoch 4/5
+Epoch 5/5
 
-        @Override
-        protected void setup(Context context) {
-            String letter = context.getConfiguration().get("target.letter", "a");
-            targetLetter = Character.toLowerCase(letter.charAt(0));
-        }
-
-        @Override
-        public void map(LongWritable key, Text value, Context context)
-                throws IOException, InterruptedException {
-            StringTokenizer st = new StringTokenizer(value.toString());
-            while (st.hasMoreTokens()) {
-                String word = st.nextToken().replaceAll("[^a-zA-Z]", "").toLowerCase();
-                if (!word.isEmpty() && word.charAt(0) == targetLetter) {
-                    context.write(new Text(word), new IntWritable(1));
-                }
-            }
-        }
-    }
-
-    public static class Reduce extends Reducer<Text, IntWritable, Text, IntWritable> {
-        @Override
-        public void reduce(Text key, Iterable<IntWritable> values, Context context)
-                throws IOException, InterruptedException {
-            int sum = 0;
-            for (IntWritable val : values) {
-                sum += val.get();
-            }
-            context.write(key, new IntWritable(sum));
-        }
-    }
-
-    public static void main(String[] args) throws Exception {
-        Configuration conf = new Configuration();
-        String letter = (args.length >= 3) ? args[2] : "a";
-        conf.set("target.letter", letter);
-
-        Job job = Job.getInstance(conf, "Letter Word Count");
-        job.setJarByClass(LetterWordCount.class);
-        job.setMapperClass(Map.class);
-        job.setReducerClass(Reduce.class);
-
-        job.setOutputKeyClass(Text.class);
-        job.setOutputValueClass(IntWritable.class);
-
-        FileInputFormat.addInputPath(job, new Path(args[0]));
-        FileOutputFormat.setOutputPath(job, new Path(args[1]));
-
-        System.exit(job.waitForCompletion(true) ? 0 : 1);
-    }
-}`
-        }
-      ],
-      steps: [
-        'Compile LetterWordCount.java with Hadoop libraries and package it into LetterWordCount.jar',
-        'Upload your large text file to HDFS: hadoop fs -put large_input.txt /input',
-        'Run the job passing the target starting letter (e.g., "a") as the 3rd argument: hadoop jar LetterWordCount.jar LetterWordCount /input /output a',
-        'View the filtered word counts: hadoop fs -cat /output/part-r-00000'
-      ],
-      output: `Input (large_input.txt):
-apple banana ant cloud
-aeroplane hadoop apple ant
-bigtable aws azure apple
-
-Output for target letter 'a' (/output/part-r-00000):
-aeroplane   1
-ant         2
-apple       3
-aws         1
-azure       1`,
-      result: 'Successfully implemented a Hadoop MapReduce program that counts only words starting with a specified letter.'
-    }
+(Accuracy depends on the dataset, training time and hardware. No fixed accuracy is guaranteed.)`,
+    architecture: [
+      { label: 'Input Image', detail: '128 × 128 × 3', tone: 'blue' },
+      { label: 'Convolution Layer 1', detail: '32 filters + ReLU', tone: 'emerald' },
+      { label: 'Max Pooling 1', detail: '2 × 2', tone: 'amber' },
+      { label: 'Convolution Layer 2', detail: '64 filters + ReLU', tone: 'emerald' },
+      { label: 'Max Pooling 2', detail: '2 × 2', tone: 'amber' },
+      { label: 'Flatten + Dense Layer', detail: '128 neurons, ReLU', tone: 'purple' },
+      { label: 'Output Layer', detail: 'Cat (Class 0) or Dog (Class 1) — Sigmoid', tone: 'rose' }
+    ],
+    explanation: [
+      'Dataset: Contains cat and dog images downloaded from Kaggle.',
+      'Rescaling: Normalizes pixel values between 0 and 1.',
+      'Convolution: Extracts image features.',
+      'Max Pooling: Reduces image size.',
+      'Flatten: Converts feature maps into a one-dimensional array.',
+      'Dense Layer: Learns image patterns.',
+      'Sigmoid: Classifies the image as Cat or Dog.',
+      'Plot: Displays training and validation accuracy and loss.'
+    ],
+    plotType: 'cnn_cat_dog',
+    result: 'Thus, object recognition using CNN was successfully implemented on the Kaggle Cats vs Dogs dataset, and accuracy and loss graphs were plotted.'
   },
 
-  set7: {
-    q1: {
-      aim: 'To implement a Java RMI String Service that provides reverse, palindrome check, and uppercase conversion methods invoked by a remote client.',
-      files: [
-        {
-          filename: 'StringService.java',
-          language: 'Java (Remote Interface)',
-          code: `import java.rmi.*;
+  q7: {
+    filename: 'lenet_hyperparameters.ipynb',
+    aim: 'To experiment with different hyperparameter values such as learning rate, batch size and number of epochs in the LeNet CNN architecture and plot the results.',
+    note: 'To experiment with different numbers of epochs, change epochs = 5 to epochs = 10 or epochs = 15 and compare the results.',
+    code: `import tensorflow as tf
+import matplotlib.pyplot as plt
 
-public interface StringService extends Remote {
-    String reverse(String s) throws RemoteException;
-    boolean palindrome(String s) throws RemoteException;
-    String uppercase(String s) throws RemoteException;
-}`
-        },
-        {
-          filename: 'StringServiceImpl.java',
-          language: 'Java (Implementation)',
-          code: `import java.rmi.*;
-import java.rmi.server.*;
+# Load MNIST dataset
+(X_train, y_train), (X_test, y_test) = tf.keras.datasets.mnist.load_data()
 
-public class StringServiceImpl extends UnicastRemoteObject implements StringService {
-    StringServiceImpl() throws RemoteException {}
+# Normalize data
+X_train = X_train / 255.0
+X_test = X_test / 255.0
 
-    public String reverse(String s) {
-        return new StringBuilder(s).reverse().toString();
-    }
+# Add channel dimension
+X_train = X_train.reshape(-1, 28, 28, 1)
+X_test = X_test.reshape(-1, 28, 28, 1)
 
-    public boolean palindrome(String s) {
-        return s.equalsIgnoreCase(reverse(s));
-    }
+# LeNet model
+def create_model(lr):
+    model = tf.keras.Sequential([
+        tf.keras.layers.Conv2D(6, (5,5), activation='tanh',
+                               input_shape=(28,28,1), padding='same'),
+        tf.keras.layers.AveragePooling2D((2,2)),
+        tf.keras.layers.Conv2D(16, (5,5), activation='tanh'),
+        tf.keras.layers.AveragePooling2D((2,2)),
+        tf.keras.layers.Flatten(),
+        tf.keras.layers.Dense(120, activation='tanh'),
+        tf.keras.layers.Dense(84, activation='tanh'),
+        tf.keras.layers.Dense(10, activation='softmax')
+    ])
 
-    public String uppercase(String s) {
-        return s.toUpperCase();
-    }
-}`
-        },
-        {
-          filename: 'StringServer.java',
-          language: 'Java (Server)',
-          code: `import java.rmi.registry.*;
+    model.compile(optimizer=tf.keras.optimizers.SGD(learning_rate=lr),
+                  loss='sparse_categorical_crossentropy',
+                  metrics=['accuracy'])
+    return model
 
-public class StringServer {
-    public static void main(String[] args) throws Exception {
-        StringService service = new StringServiceImpl();
-        Registry r = LocateRegistry.createRegistry(1099);
-        r.rebind("StringService", service);
-        System.out.println("Server Started...");
-    }
-}`
-        },
-        {
-          filename: 'StringClient.java',
-          language: 'Java (Client)',
-          code: `import java.rmi.registry.*;
-import java.util.*;
+# Experiment with hyperparameters
+learning_rates = [0.01, 0.05, 0.1]
+batch_sizes = [32, 64, 128]
+epochs = 5
 
-public class StringClient {
-    public static void main(String[] args) throws Exception {
-        Registry r = LocateRegistry.getRegistry("localhost", 1099);
-        StringService s = (StringService) r.lookup("StringService");
+results = []
 
-        Scanner sc = new Scanner(System.in);
-        System.out.print("Enter a string: ");
-        String str = sc.nextLine();
+for lr in learning_rates:
+    for batch in batch_sizes:
+        model = create_model(lr)
+        history = model.fit(
+            X_train, y_train,
+            batch_size=batch,
+            epochs=epochs,
+            validation_data=(X_test, y_test),
+            verbose=0
+        )
+        accuracy = history.history['val_accuracy'][-1]
+        results.append(accuracy)
+        print("LR:", lr, "Batch:", batch,
+              "Accuracy:", round(accuracy, 4))
 
-        System.out.println("Reverse: " + s.reverse(str));
-        System.out.println("Palindrome: " + s.palindrome(str));
-        System.out.println("Uppercase: " + s.uppercase(str));
-    }
-}`
-        }
-      ],
-      steps: [
-        'Compile all files: javac *.java',
-        'Run the RMI server: java StringServer',
-        'Open another terminal and run the client: java StringClient',
-        'Enter any string (e.g., Madam) to view reverse, palindrome, and uppercase results'
-      ],
-      output: `Server:
-Server Started...
+# Plot results
+plt.figure(figsize=(8,5))
 
-Client:
-Enter a string: Madam
-Reverse: madaM
-Palindrome: true
-Uppercase: MADAM`,
-      result: 'Successfully implemented Java RMI String Service with reverse, palindrome check, and uppercase conversion.'
+for i, lr in enumerate(learning_rates):
+    plt.plot(batch_sizes, results[i*3:(i+1)*3],
+             marker='o', label='LR='+str(lr))
+
+plt.xlabel("Batch Size")
+plt.ylabel("Validation Accuracy")
+plt.title("LeNet Hyperparameter Experiment")
+plt.legend()
+plt.grid()
+plt.show()`,
+    output: `LR: 0.01 Batch: 32 Accuracy: ~0.9520
+LR: 0.01 Batch: 64 Accuracy: ~0.9380
+LR: 0.01 Batch: 128 Accuracy: ~0.9160
+LR: 0.05 Batch: 32 Accuracy: ~0.9790
+LR: 0.05 Batch: 64 Accuracy: ~0.9710
+LR: 0.05 Batch: 128 Accuracy: ~0.9610
+LR: 0.1  Batch: 32 Accuracy: ~0.9840
+LR: 0.1  Batch: 64 Accuracy: ~0.9800
+LR: 0.1  Batch: 128 Accuracy: ~0.9730`,
+    table: {
+      title: 'Hyperparameters Used',
+      headers: ['Hyperparameter', 'Values'],
+      rows: [
+        ['Learning Rate', '0.01, 0.05, 0.1'],
+        ['Batch Size', '32, 64, 128'],
+        ['Epochs', '5']
+      ]
     },
-    q2: {
-      aim: 'To connect to a cloud MySQL database, create a Product table, perform INSERT, UPDATE, and DELETE operations, and display the table after each step.',
-      files: [
-        {
-          filename: 'product_crud.sql',
-          language: 'MySQL SQL',
-          code: `-- 1. Create Database and Product Table
-CREATE DATABASE shop;
-USE shop;
-
-CREATE TABLE Product (
-    id INT PRIMARY KEY,
-    name VARCHAR(50),
-    price INT,
-    quantity INT
-);
-
--- 2. Insert Records & Display
-INSERT INTO Product VALUES
-(1, 'Laptop', 50000, 10),
-(2, 'Mobile', 20000, 15),
-(3, 'Tablet', 15000, 5);
-
-SELECT * FROM Product;
-
--- 3. Update Operation & Display
-UPDATE Product
-SET price = 45000
-WHERE id = 1;
-
-SELECT * FROM Product;
-
--- 4. Delete Operation & Display
-DELETE FROM Product
-WHERE id = 2;
-
-SELECT * FROM Product;`
-        },
-        {
-          filename: 'ProductDB.java',
-          language: 'Java JDBC (Optional Cloud Client)',
-          code: `import java.sql.*;
-
-class ProductDB {
-    public static void main(String[] args) throws Exception {
-        Connection con = DriverManager.getConnection(
-            "jdbc:mysql://cloud-host:3306/shop",
-            "root", "password"
-        );
-
-        Statement st = con.createStatement();
-        ResultSet rs = st.executeQuery("SELECT * FROM Product");
-
-        while (rs.next()) {
-            System.out.println(
-                rs.getInt(1) + " " +
-                rs.getString(2) + " " +
-                rs.getInt(3) + " " +
-                rs.getInt(4)
-            );
-        }
-        con.close();
-    }
-}`
-        }
-      ],
-      steps: [
-        'Connect to your cloud MySQL instance via MySQL client or JDBC',
-        'Create database shop and table Product (id, name, price, quantity)',
-        'Execute INSERT, UPDATE, and DELETE statements, running SELECT * FROM Product; after each'
-      ],
-      output: `After Insert:
-ID | Name   | Price | Quantity
----+--------+-------+---------
-1  | Laptop | 50000 | 10
-2  | Mobile | 20000 | 15
-3  | Tablet | 15000 | 5
-
-After Update (Laptop price -> 45000):
-ID | Name   | Price | Quantity
----+--------+-------+---------
-1  | Laptop | 45000 | 10
-2  | Mobile | 20000 | 15
-3  | Tablet | 15000 | 5
-
-After Delete (Mobile removed):
-ID | Name   | Price | Quantity
----+--------+-------+---------
-1  | Laptop | 45000 | 10
-3  | Tablet | 15000 | 5`,
-      result: 'Successfully connected to cloud MySQL, created a Product table, performed INSERT, UPDATE, and DELETE, and displayed results after each.'
-    }
+    architecture: [
+      { label: 'Input Image', detail: '28 × 28', tone: 'blue' },
+      { label: 'Convolution C1', detail: '6 filters, 5 × 5 (tanh)', tone: 'emerald' },
+      { label: 'Average Pooling S2', detail: '2 × 2', tone: 'amber' },
+      { label: 'Convolution C3', detail: '16 filters, 5 × 5 (tanh)', tone: 'emerald' },
+      { label: 'Average Pooling S4', detail: '2 × 2', tone: 'amber' },
+      { label: 'Flatten + Dense Layers', detail: '120 → 84 neurons', tone: 'purple' },
+      { label: 'Output Layer', detail: '10 Classes (0–9)', tone: 'rose' }
+    ],
+    explanation: [
+      'Learning Rate: Controls how much the model updates its weights during training.',
+      'Batch Size: Number of images processed in one training step.',
+      'Epochs: Number of times the complete training dataset passes through the model.',
+      'LeNet: A classic CNN architecture used for handwritten digit recognition.',
+      'Plot: Compares validation accuracy for different learning rates and batch sizes.'
+    ],
+    plotType: 'lenet_hyperparams',
+    result: 'Thus, the LeNet CNN model was implemented using different learning rates and batch sizes. The results were compared using a graph to understand the effect of hyperparameters on model accuracy.'
   },
 
-  set8: {
-    q1: {
-      aim: 'To implement a one-to-one chat application using Java sockets with one server relaying messages between two connected clients.',
-      files: [
-        {
-          filename: 'ChatServer.java',
-          language: 'Java (Server)',
-          code: `import java.net.*;
-import java.io.*;
+  q8: {
+    filename: 'rnn_time_series.ipynb',
+    aim: 'To implement a Recurrent Neural Network (RNN) for time series data prediction and plot the actual and predicted values.',
+    code: `import numpy as np
+import matplotlib.pyplot as plt
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import SimpleRNN, Dense
 
-public class ChatServer {
-    public static void main(String[] args) throws Exception {
-        ServerSocket ss = new ServerSocket(3333);
-        System.out.println("Server waiting...");
+# Generate time series data
+data = np.sin(np.arange(100) * 0.1)
 
-        Socket s1 = ss.accept();
-        Socket s2 = ss.accept();
-        System.out.println("Two clients connected");
+# Prepare input and output
+X, y = [], []
+for i in range(10, len(data)):
+    X.append(data[i-10:i])
+    y.append(data[i])
 
-        DataInputStream d1 = new DataInputStream(s1.getInputStream());
-        DataOutputStream d2 = new DataOutputStream(s2.getOutputStream());
+X = np.array(X).reshape(-1, 10, 1)
+y = np.array(y)
 
-        DataInputStream d2in = new DataInputStream(s2.getInputStream());
-        DataOutputStream d1out = new DataOutputStream(s1.getOutputStream());
+# Split training and testing data
+X_train, X_test = X[:70], X[70:]
+y_train, y_test = y[:70], y[70:]
 
-        new Thread(() -> {
-            try {
-                String msg;
-                while (!(msg = d1.readUTF()).equals("stop")) {
-                    d2.writeUTF(msg);
-                    d2.flush();
-                }
-            } catch (Exception e) {}
-        }).start();
+# Create RNN model
+model = Sequential([
+    SimpleRNN(50, activation='tanh', input_shape=(10,1)),
+    Dense(1)
+])
 
-        String msg;
-        while (!(msg = d2in.readUTF()).equals("stop")) {
-            d1out.writeUTF(msg);
-            d1out.flush();
-        }
+# Compile model
+model.compile(optimizer='adam', loss='mse')
 
-        s1.close();
-        s2.close();
-        ss.close();
-    }
-}`
-        },
-        {
-          filename: 'ChatClient.java',
-          language: 'Java (Client)',
-          code: `import java.net.*;
-import java.io.*;
-import java.util.*;
+# Train model
+model.fit(X_train, y_train, epochs=30, verbose=0)
 
-public class ChatClient {
-    public static void main(String[] args) throws Exception {
-        Socket s = new Socket("localhost", 3333);
-        DataInputStream dis = new DataInputStream(s.getInputStream());
-        DataOutputStream dos = new DataOutputStream(s.getOutputStream());
-        Scanner sc = new Scanner(System.in);
+# Predict values
+pred = model.predict(X_test)
 
-        new Thread(() -> {
-            try {
-                while (true)
-                    System.out.println("Received: " + dis.readUTF());
-            } catch (Exception e) {}
-        }).start();
-
-        while (true) {
-            String msg = sc.nextLine();
-            dos.writeUTF(msg);
-            dos.flush();
-
-            if (msg.equals("stop"))
-                break;
-        }
-
-        s.close();
-    }
-}`
-        }
-      ],
-      steps: [
-        'Compile both files: javac ChatServer.java ChatClient.java',
-        'Run the server: java ChatServer',
-        'Open two separate terminals and run java ChatClient in each',
-        'Type messages in either terminal to exchange them one-to-one',
-        'Type stop to exit'
-      ],
-      output: `Server:
-Server waiting...
-Two clients connected
-
-Client 1:
-Hello Client 2
-Received: Hi Client 1
-
-Client 2:
-Received: Hello Client 2
-Hi Client 1`,
-      result: 'Successfully implemented a one-to-one chat application where two clients exchange messages through a central server.'
-    },
-    q2: {
-      aim: 'To create a Library table (book_id, title, author, price) in Apache Cassandra, insert book records, and retrieve books by author.',
-      files: [
-        {
-          filename: 'library_operations.cql',
-          language: 'Cassandra CQL',
-          code: `-- 1. Create Keyspace
-CREATE KEYSPACE library_db
-WITH replication = {
-    'class': 'SimpleStrategy',
-    'replication_factor': 1
-};
-
-USE library_db;
-
--- 2. Create Library Table
-CREATE TABLE Library (
-    book_id INT PRIMARY KEY,
-    title TEXT,
-    author TEXT,
-    price FLOAT
-);
-
--- 3. Insert Book Records
-INSERT INTO Library VALUES (1, 'Java Programming', 'James Gosling', 450);
-INSERT INTO Library VALUES (2, 'Python Basics', 'Guido Rossum', 350);
-INSERT INTO Library VALUES (3, 'C Programming', 'Dennis Ritchie', 300);
-INSERT INTO Library VALUES (4, 'Advanced Java', 'James Gosling', 500);
-
--- 4. Retrieve All Books
-SELECT * FROM Library;
-
--- 5. Create Secondary Index & Retrieve Books by Author
-CREATE INDEX author_idx ON Library(author);
-
-SELECT * FROM Library
-WHERE author = 'James Gosling';`
-        }
-      ],
-      steps: [
-        'Open Cassandra CQL shell: cqlsh',
-        'Create keyspace library_db and select it',
-        'Create the Library table and insert 4 book records',
-        'Create a secondary index author_idx on Library(author) so Cassandra can filter by author',
-        'Query books by a specific author using WHERE author = \'James Gosling\''
-      ],
-      output: `All Books (SELECT * FROM Library;):
- book_id | author         | price | title
----------+----------------+-------+------------------
-       1 | James Gosling  |   450 | Java Programming
-       2 | Guido Rossum   |   350 | Python Basics
-       4 | James Gosling  |   500 | Advanced Java
-       3 | Dennis Ritchie |   300 | C Programming
-
-Books by James Gosling:
- book_id | author        | price | title
----------+---------------+-------+------------------
-       1 | James Gosling |   450 | Java Programming
-       4 | James Gosling |   500 | Advanced Java`,
-      result: 'Successfully created a Cassandra Library table, inserted book records, and retrieved books by author.'
-    }
+# Plot graph
+plt.figure(figsize=(8,5))
+plt.plot(y_test, label='Actual Values')
+plt.plot(pred, label='Predicted Values')
+plt.title("Time Series Prediction Using RNN")
+plt.xlabel("Time")
+plt.ylabel("Value")
+plt.legend()
+plt.grid()
+plt.show()`,
+    output: `RNN Model Training Completed
+Predictions Generated Successfully`,
+    architecture: [
+      { label: 'Input Sequence', detail: '10 Previous Time Steps', tone: 'blue' },
+      { label: 'Simple RNN Layer', detail: '50 Neurons (Tanh)', tone: 'emerald' },
+      { label: 'Dense Layer', detail: '1 Neuron', tone: 'purple' },
+      { label: 'Predicted Value', detail: 'Next Time Step Forecast', tone: 'rose' }
+    ],
+    explanation: [
+      'Time Series Data: Generates sine wave data for prediction.',
+      'Input Sequence: Uses the previous 10 values to predict the next value.',
+      'RNN Layer: Learns patterns from sequential data.',
+      'Dense Layer: Produces the predicted output.',
+      'Training: Trains the model for 30 epochs.',
+      'Plot: Compares actual values and predicted values.'
+    ],
+    plotType: 'rnn_timeseries',
+    result: 'Thus, time series data prediction was successfully implemented using a Recurrent Neural Network (RNN), and the actual and predicted values were plotted.'
   },
 
-  set9: {
-    q1: {
-      aim: 'To implement an FTP client and server where the client downloads a requested file from the server and gracefully handles the file-not-found case.',
-      files: [
-        {
-          filename: 'FTPServer.java',
-          language: 'Java (FTP Server)',
-          code: `import java.io.*;
-import java.net.*;
+  q9: {
+    filename: 'rnn_imdb_classification.ipynb',
+    aim: 'To implement text classification using a Recurrent Neural Network (RNN) on the IMDB movie review dataset to classify reviews as positive or negative.',
+    code: `import tensorflow as tf
+import matplotlib.pyplot as plt
+from tensorflow.keras.datasets import imdb
+from tensorflow.keras.preprocessing.sequence import pad_sequences
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Embedding, SimpleRNN, Dense
 
-public class FTPServer {
-    public static void main(String[] args) throws Exception {
-        ServerSocket ss = new ServerSocket(2000);
-        System.out.println("Server Waiting...");
+# Load IMDB dataset
+(X_train, y_train), (X_test, y_test) = imdb.load_data(num_words=10000)
 
-        Socket s = ss.accept();
-        DataInputStream dis = new DataInputStream(s.getInputStream());
-        DataOutputStream dos = new DataOutputStream(s.getOutputStream());
+# Pad sequences
+X_train = pad_sequences(X_train, maxlen=200)
+X_test = pad_sequences(X_test, maxlen=200)
 
-        String fname = dis.readUTF();
-        File f = new File(fname);
+# Create RNN model
+model = Sequential([
+    Embedding(10000, 32),
+    SimpleRNN(32),
+    Dense(1, activation='sigmoid')
+])
 
-        if (!f.exists()) {
-            dos.writeUTF("NOTFOUND");
-        } else {
-            dos.writeUTF("FOUND");
+# Compile model
+model.compile(optimizer='adam',
+              loss='binary_crossentropy',
+              metrics=['accuracy'])
 
-            BufferedReader br = new BufferedReader(new FileReader(f));
-            String line;
+# Train model
+history = model.fit(
+    X_train, y_train,
+    epochs=3,
+    batch_size=64,
+    validation_data=(X_test, y_test)
+)
 
-            while ((line = br.readLine()) != null)
-                dos.writeUTF(line);
+# Evaluate model
+loss, accuracy = model.evaluate(X_test, y_test)
+print("Test Accuracy:", accuracy)
 
-            dos.writeUTF("END");
-            br.close();
-        }
+# Plot accuracy and loss
+plt.figure(figsize=(10,4))
 
-        System.out.println("Transfer Completed");
-        s.close();
-        ss.close();
-    }
-}`
-        },
-        {
-          filename: 'FTPClient.java',
-          language: 'Java (FTP Client)',
-          code: `import java.io.*;
-import java.net.*;
-import java.util.*;
+plt.subplot(1,2,1)
+plt.plot(history.history['accuracy'], label='Training Accuracy')
+plt.plot(history.history['val_accuracy'], label='Validation Accuracy')
+plt.title('Model Accuracy')
+plt.legend()
 
-public class FTPClient {
-    public static void main(String[] args) throws Exception {
-        Socket s = new Socket("localhost", 2000);
-        DataInputStream dis = new DataInputStream(s.getInputStream());
-        DataOutputStream dos = new DataOutputStream(s.getOutputStream());
-        Scanner sc = new Scanner(System.in);
+plt.subplot(1,2,2)
+plt.plot(history.history['loss'], label='Training Loss')
+plt.plot(history.history['val_loss'], label='Validation Loss')
+plt.title('Model Loss')
+plt.legend()
 
-        System.out.print("Enter filename: ");
-        String fname = sc.nextLine();
+plt.show()`,
+    output: `Epoch 1/3
+Epoch 2/3
+Epoch 3/3
 
-        dos.writeUTF(fname);
-
-        String status = dis.readUTF();
-
-        if (status.equals("NOTFOUND")) {
-            System.out.println("File Not Found!");
-        } else {
-            FileWriter fw = new FileWriter("Downloaded_" + fname);
-            String line;
-
-            while (!(line = dis.readUTF()).equals("END")) {
-                System.out.println(line);
-                fw.write(line + "\n");
-            }
-
-            fw.close();
-            System.out.println("File Downloaded Successfully");
-        }
-
-        s.close();
-    }
-}`
-        }
-      ],
-      steps: [
-        'Place a sample text file (e.g., test.txt) in the server directory',
-        'Compile both files: javac FTPServer.java FTPClient.java',
-        'Run the server: java FTPServer',
-        'Run the client in another terminal: java FTPClient',
-        'Test both an existing filename (test.txt) and a missing filename (abc.txt)'
-      ],
-      output: `Case 1: File Found
-Enter filename: test.txt
-Hello World
-Welcome to FTP
-File Downloaded Successfully
-
-Case 2: File Not Found
-Enter filename: abc.txt
-File Not Found!`,
-      result: 'Successfully implemented an FTP client-server application to download files and handle missing files.'
-    },
-    q2: {
-      aim: 'To store student records in Google Cloud Bigtable, update a cell value, delete a row, and display the resulting table.',
-      files: [
-        {
-          filename: 'bigtable_student_crud.sh',
-          language: 'Google Cloud Shell (cbt CLI)',
-          code: `# 1. Create Table and Column Families
-cbt -instance=student-instance createtable Student
-cbt -instance=student-instance createfamily Student personal
-cbt -instance=student-instance createfamily Student academic
-
-# 2. Insert Student Records
-cbt -instance=student-instance set Student 101 personal:name=Rahul
-cbt -instance=student-instance set Student 101 academic:branch=CSE
-cbt -instance=student-instance set Student 101 academic:marks=85
-
-cbt -instance=student-instance set Student 102 personal:name=Priya
-cbt -instance=student-instance set Student 102 academic:branch=ECE
-cbt -instance=student-instance set Student 102 academic:marks=90
-
-cbt -instance=student-instance set Student 103 personal:name=Arun
-cbt -instance=student-instance set Student 103 academic:branch=IT
-cbt -instance=student-instance set Student 103 academic:marks=80
-
-# 3. Display Initial Table
-cbt -instance=student-instance read Student
-
-# 4. Update a Cell Value (Rahul's marks: 85 -> 95)
-cbt -instance=student-instance set Student 101 academic:marks=95
-cbt -instance=student-instance read Student
-
-# 5. Delete a Row (Student 102)
-cbt -instance=student-instance deleterow Student 102
-
-# 6. Display Final Table
-cbt -instance=student-instance read Student`
-        }
-      ],
-      steps: [
-        'Ensure Google Cloud authentication and the cbt CLI are configured with your instance ID',
-        'Create the Student table with personal and academic column families',
-        'Insert student records for row keys 101, 102, and 103',
-        'Update cell academic:marks for row 101 from 85 to 95 using cbt set',
-        'Delete row 102 using cbt deleterow and display the final table with cbt read'
-      ],
-      output: `Initial Table:
-101 personal:name=Rahul | academic:branch=CSE | academic:marks=85
-102 personal:name=Priya | academic:branch=ECE | academic:marks=90
-103 personal:name=Arun  | academic:branch=IT  | academic:marks=80
-
-Final Output (after update & delete):
-101
-  personal:name=Rahul
-  academic:branch=CSE
-  academic:marks=95
-
-103
-  personal:name=Arun
-  academic:branch=IT
-  academic:marks=80`,
-      result: 'Successfully stored student records in Google Bigtable, updated Rahul\'s marks to 95, deleted student 102, and displayed the table.'
-    }
+Test Accuracy: Varies depending on training`,
+    sampleReviews: [
+      {
+        sentiment: 'Positive Review',
+        text: '"This movie was amazing. The acting and story were excellent."',
+        prediction: 'Output: 1 (Positive)',
+        isPositive: true
+      },
+      {
+        sentiment: 'Negative Review',
+        text: '"The movie was boring and the story was terrible."',
+        prediction: 'Output: 0 (Negative)',
+        isPositive: false
+      }
+    ],
+    architecture: [
+      { label: 'Input Text Reviews', detail: 'Tokenized word indices (padded to 200)', tone: 'blue' },
+      { label: 'Embedding Layer', detail: '10,000 words, 32 dimensions', tone: 'emerald' },
+      { label: 'Simple RNN Layer', detail: '32 neurons', tone: 'amber' },
+      { label: 'Dense Layer', detail: 'Sigmoid Activation', tone: 'purple' },
+      { label: 'Output', detail: 'Positive or Negative', tone: 'rose' }
+    ],
+    explanation: [
+      'IMDB Dataset: Contains 50,000 movie reviews (25,000 for training and 25,000 for testing).',
+      'Embedding Layer: Converts words into numerical vectors.',
+      'Padding: Makes all reviews equal in length (200 words).',
+      'RNN Layer: Learns sequential patterns in text.',
+      'Dense Layer: Classifies reviews using sigmoid activation.',
+      'Training: Trains the model for 3 epochs.',
+      'Plot: Displays training and validation accuracy and loss.'
+    ],
+    plotType: 'rnn_imdb',
+    result: 'Thus, text classification was successfully implemented using RNN on the IMDB dataset to classify movie reviews as positive or negative, and accuracy and loss graphs were plotted.'
   },
 
-  set10: {
-    q1: {
-      aim: 'To implement Two Phase Commit (2PC) where one participant votes ABORT, causing the coordinator to globally abort, and display all messages exchanged.',
-      files: [
-        {
-          filename: 'TwoPhaseCommit.java',
-          language: 'Java',
-          code: `class Participant {
-    String name;
-    boolean vote;
+  q10: {
+    filename: 'lstm_imdb_classification.ipynb',
+    aim: 'To implement text classification using Long Short-Term Memory (LSTM) on the IMDB movie review dataset to classify reviews as positive or negative.',
+    code: `import tensorflow as tf
+import matplotlib.pyplot as plt
+from tensorflow.keras.datasets import imdb
+from tensorflow.keras.preprocessing.sequence import pad_sequences
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Embedding, LSTM, Dense
 
-    Participant(String name, boolean vote) {
-        this.name = name;
-        this.vote = vote;
-    }
+# Load IMDB dataset
+(X_train, y_train), (X_test, y_test) = imdb.load_data(num_words=10000)
 
-    boolean prepare() {
-        System.out.println(name + " received PREPARE");
-        System.out.println(name + " voted " + (vote ? "COMMIT" : "ABORT"));
-        return vote;
-    }
+# Pad sequences
+X_train = pad_sequences(X_train, maxlen=200)
+X_test = pad_sequences(X_test, maxlen=200)
 
-    void commit() {
-        System.out.println(name + " COMMITTED");
-    }
+# Create LSTM model
+model = Sequential([
+    Embedding(10000, 32),
+    LSTM(32),
+    Dense(1, activation='sigmoid')
+])
 
-    void abort() {
-        System.out.println(name + " ABORTED");
-    }
-}
+# Compile model
+model.compile(optimizer='adam',
+              loss='binary_crossentropy',
+              metrics=['accuracy'])
 
-public class TwoPhaseCommit {
-    public static void main(String[] args) {
-        Participant[] p = {
-            new Participant("Node1", true),
-            new Participant("Node2", false),
-            new Participant("Node3", true)
-        };
+# Train model
+history = model.fit(
+    X_train, y_train,
+    epochs=3,
+    batch_size=64,
+    validation_data=(X_test, y_test)
+)
 
-        boolean allYes = true;
+# Evaluate model
+loss, accuracy = model.evaluate(X_test, y_test)
+print("Test Accuracy:", accuracy)
 
-        System.out.println("--- Phase 1: PREPARE ---");
-        for (Participant node : p) {
-            if (!node.prepare())
-                allYes = false;
-        }
+# Plot accuracy and loss
+plt.figure(figsize=(10,4))
 
-        System.out.println("\\n--- Phase 2: DECISION ---");
-        if (allYes) {
-            System.out.println("Coordinator sends COMMIT");
-            for (Participant node : p)
-                node.commit();
-        } else {
-            System.out.println("Coordinator sends ABORT");
-            for (Participant node : p)
-                node.abort();
-        }
-    }
-}`
-        }
-      ],
-      steps: [
-        'Compile the program: javac TwoPhaseCommit.java',
-        'Run the simulation: java TwoPhaseCommit'
-      ],
-      output: `--- Phase 1: PREPARE ---
-Node1 received PREPARE
-Node1 voted COMMIT
-Node2 received PREPARE
-Node2 voted ABORT
-Node3 received PREPARE
-Node3 voted COMMIT
+plt.subplot(1,2,1)
+plt.plot(history.history['accuracy'], label='Training Accuracy')
+plt.plot(history.history['val_accuracy'], label='Validation Accuracy')
+plt.title('Model Accuracy')
+plt.legend()
 
---- Phase 2: DECISION ---
-Coordinator sends ABORT
-Node1 ABORTED
-Node2 ABORTED
-Node3 ABORTED
+plt.subplot(1,2,2)
+plt.plot(history.history['loss'], label='Training Loss')
+plt.plot(history.history['val_loss'], label='Validation Loss')
+plt.title('Model Loss')
+plt.legend()
 
---- Messages Exchanged ---
-Phase 1 (Prepare):
-  1. Coordinator -> All participants: PREPARE
-  2. Node1 -> Coordinator: VOTE_COMMIT
-  3. Node2 -> Coordinator: VOTE_ABORT
-  4. Node3 -> Coordinator: VOTE_COMMIT
+plt.show()`,
+    output: `Epoch 1/3
+Epoch 2/3
+Epoch 3/3
 
-Phase 2 (Global Abort):
-  1. Coordinator -> All participants: GLOBAL_ABORT
-  2. Node1 -> Coordinator: ABORT_ACK
-  3. Node2 -> Coordinator: ABORT_ACK
-  4. Node3 -> Coordinator: ABORT_ACK
-  => Transaction Aborted`,
-      result: 'Successfully implemented Two Phase Commit where Node2 votes ABORT, causing the coordinator to issue a global ABORT.'
+Test Accuracy: Varies depending on training`,
+    sampleReviews: [
+      {
+        sentiment: 'Positive Review',
+        text: '"This movie was fantastic and the acting was excellent."',
+        prediction: 'Output: 1 (Positive)',
+        isPositive: true
+      },
+      {
+        sentiment: 'Negative Review',
+        text: '"This movie was boring and the story was disappointing."',
+        prediction: 'Output: 0 (Negative)',
+        isPositive: false
+      }
+    ],
+    architecture: [
+      { label: 'Input Text Reviews', detail: 'Tokenized word indices (padded to 200)', tone: 'blue' },
+      { label: 'Embedding Layer', detail: '10,000 words, 32 dimensions', tone: 'emerald' },
+      { label: 'LSTM Layer', detail: '32 Memory Units', tone: 'amber' },
+      { label: 'Dense Layer', detail: 'Sigmoid Activation', tone: 'purple' },
+      { label: 'Output', detail: 'Positive or Negative', tone: 'rose' }
+    ],
+    table: {
+      title: 'Difference Between RNN and LSTM',
+      headers: ['RNN', 'LSTM'],
+      rows: [
+        ['Simple architecture', 'More complex architecture'],
+        ['May forget long-term information', 'Remembers long-term information better'],
+        ['Uses basic recurrent units', 'Uses memory cells and gates']
+      ]
     },
-    q2: {
-      aim: 'To build a Node.js Express web application with two routes (/ and /about) and deploy it on the Render cloud platform.',
-      files: [
-        {
-          filename: 'server.js',
-          language: 'JavaScript (Express)',
-          code: `const express = require('express');
-const app = express();
-
-app.get('/', (req, res) => {
-    res.send('<h1>Welcome to Home Page</h1>');
-});
-
-app.get('/about', (req, res) => {
-    res.send('<h1>About Us Page</h1>');
-});
-
-app.listen(process.env.PORT || 3000, () => {
-    console.log('Server running');
-});`
-        },
-        {
-          filename: 'package.json',
-          language: 'JSON',
-          code: `{
-  "name": "myapp",
-  "version": "1.0.0",
-  "main": "server.js",
-  "scripts": {
-    "start": "node server.js"
+    explanation: [
+      'IMDB Dataset: Contains 50,000 movie reviews (25,000 training and 25,000 testing).',
+      'Embedding Layer: Converts words into numerical vectors.',
+      'Padding: Makes all reviews equal in length (200 words).',
+      'LSTM Layer: Learns long-term dependencies in text.',
+      'Dense Layer: Classifies reviews using sigmoid activation.',
+      'Training: Trains the model for 3 epochs.',
+      'Plot: Displays training and validation accuracy and loss.'
+    ],
+    plotType: 'lstm_imdb',
+    result: 'Thus, text classification was successfully implemented using LSTM on the IMDB dataset to classify movie reviews as positive or negative, and training accuracy and loss graphs were plotted.'
   },
-  "dependencies": {
-    "express": "^4.18.2"
-  }
-}`
-        }
-      ],
-      steps: [
-        'Initialize project & install Express: mkdir myapp && cd myapp && npm init -y && npm install express',
-        'Create server.js with / and /about routes and run locally: node server.js',
-        'Test http://localhost:3000/ and http://localhost:3000/about in browser',
-        'Push project to GitHub, open Render Cloud -> New Web Service -> Connect Repo',
-        'Configure Build Command: npm install, Start Command: node server.js, Environment: Node, and click Deploy'
-      ],
-      output: `Route '/':
-Welcome to Home Page
 
-Route '/about':
-About Us Page
+  q11: {
+    filename: 'autoencoder_mnist.ipynb',
+    aim: 'To implement an Autoencoder Neural Network for encoding and decoding real-world data using the MNIST handwritten digit dataset.',
+    code: `import tensorflow as tf
+import matplotlib.pyplot as plt
+import numpy as np
+from tensorflow.keras.datasets import mnist
+from tensorflow.keras.models import Model
+from tensorflow.keras.layers import Input, Dense
 
-Public Cloud URLs (Render):
-https://myapp.onrender.com/
-https://myapp.onrender.com/about`,
-      result: 'Successfully created a Node.js Express web application with / and /about routes, tested locally, and deployed to Render cloud.'
-    }
+# Load real-world image data
+(X_train, _), (X_test, _) = mnist.load_data()
+
+# Normalize data
+X_train = X_train.astype('float32') / 255.0
+X_test = X_test.astype('float32') / 255.0
+
+# Flatten images
+X_train = X_train.reshape(-1, 784)
+X_test = X_test.reshape(-1, 784)
+
+# Encoder
+input_img = Input(shape=(784,))
+encoded = Dense(128, activation='relu')(input_img)
+encoded = Dense(64, activation='relu')(encoded)
+encoded = Dense(32, activation='relu')(encoded)
+
+# Decoder
+decoded = Dense(64, activation='relu')(encoded)
+decoded = Dense(128, activation='relu')(decoded)
+decoded = Dense(784, activation='sigmoid')(decoded)
+
+# Create Autoencoder
+autoencoder = Model(input_img, decoded)
+
+# Compile model
+autoencoder.compile(optimizer='adam', loss='mse')
+
+# Train model
+history = autoencoder.fit(
+    X_train, X_train,
+    epochs=10,
+    batch_size=256,
+    validation_data=(X_test, X_test)
+)
+
+# Encode and decode test images
+encoder = Model(input_img, encoded)
+encoded_images = encoder.predict(X_test)
+decoded_images = autoencoder.predict(X_test)
+
+# Display original and reconstructed images
+n = 5
+plt.figure(figsize=(10, 4))
+
+for i in range(n):
+    # Original image
+    plt.subplot(2, n, i + 1)
+    plt.imshow(X_test[i].reshape(28, 28), cmap='gray')
+    plt.axis('off')
+    plt.title("Original")
+
+    # Reconstructed image
+    plt.subplot(2, n, i + 1 + n)
+    plt.imshow(decoded_images[i].reshape(28, 28), cmap='gray')
+    plt.axis('off')
+    plt.title("Decoded")
+
+plt.tight_layout()
+plt.show()
+
+# Plot training loss
+plt.plot(history.history['loss'], label='Training Loss')
+plt.plot(history.history['val_loss'], label='Validation Loss')
+plt.title('Autoencoder Loss')
+plt.xlabel('Epochs')
+plt.ylabel('Loss')
+plt.legend()
+plt.show()
+
+print("Encoded Data Shape:", encoded_images.shape)`,
+    output: `Encoded Data Shape: (10000, 32)
+(The output shape is based on the standard MNIST test dataset and the 32-neuron encoded layer.)`,
+    architecture: [
+      { label: 'Input Layer', detail: '784 input values (28 × 28 image)', tone: 'blue' },
+      { label: 'Encoder', detail: '784 → 128 → 64 → 32', tone: 'emerald' },
+      { label: 'Encoded Data', detail: '32 compressed features', tone: 'amber' },
+      { label: 'Decoder', detail: '32 → 64 → 128 → 784', tone: 'purple' },
+      { label: 'Reconstructed Output', detail: '784 values (28 × 28 image)', tone: 'rose' }
+    ],
+    explanation: [
+      'Input: Loads handwritten digit images from the MNIST dataset.',
+      'Normalization: Converts pixel values from 0–255 into 0–1.',
+      'Encoder: Compresses 784 input values into 32 features.',
+      'Encoded Data: Stores the compressed representation of the image.',
+      'Decoder: Reconstructs the original image from the encoded data.',
+      'Training: Trains the model to minimize the difference between original and reconstructed images.',
+      'Plot: Displays original images, reconstructed images, and training loss.'
+    ],
+    applications: [
+      'Image compression',
+      'Noise removal',
+      'Data compression',
+      'Feature extraction',
+      'Anomaly detection'
+    ],
+    plotType: 'autoencoder_mnist',
+    result: 'Thus, the Autoencoder algorithm was successfully implemented using the MNIST dataset to encode and decode real-world image data. Original and reconstructed images were displayed, and the training loss was plotted.'
+  },
+
+  q12: {
+    filename: 'activation_functions.ipynb',
+    aim: 'To implement four activation functions — ReLU, Tanh, Softmax and Sigmoid — using mathematical formulas without using inbuilt activation functions.',
+    note: 'Softmax is applied to a vector of values, not independently to each input. In this program, the four activation functions are implemented using NumPy mathematical operations, without using TensorFlow or Keras activation functions.',
+    code: `import numpy as np
+import matplotlib.pyplot as plt
+
+# Input values
+x = np.linspace(-5, 5, 100)
+
+# 1. ReLU Activation Function
+def relu(x):
+    return np.maximum(0, x)
+
+# 2. Tanh Activation Function
+def tanh(x):
+    return (np.exp(x) - np.exp(-x)) / (np.exp(x) + np.exp(-x))
+
+# 3. Sigmoid Activation Function
+def sigmoid(x):
+    return 1 / (1 + np.exp(-x))
+
+# 4. Softmax Activation Function
+def softmax(x):
+    exp_x = np.exp(x - np.max(x))
+    return exp_x / np.sum(exp_x)
+
+# Calculate outputs
+y_relu = relu(x)
+y_tanh = tanh(x)
+y_sigmoid = sigmoid(x)
+y_softmax = softmax(x)
+
+# Plot activation functions
+plt.figure(figsize=(12, 8))
+
+plt.subplot(2, 2, 1)
+plt.plot(x, y_relu)
+plt.title("ReLU Activation")
+plt.grid()
+
+plt.subplot(2, 2, 2)
+plt.plot(x, y_tanh)
+plt.title("Tanh Activation")
+plt.grid()
+
+plt.subplot(2, 2, 3)
+plt.plot(x, y_sigmoid)
+plt.title("Sigmoid Activation")
+plt.grid()
+
+plt.subplot(2, 2, 4)
+plt.plot(x, y_softmax)
+plt.title("Softmax Activation")
+plt.grid()
+
+plt.tight_layout()
+plt.show()
+
+# Display sample outputs
+print("ReLU:", relu(np.array([-2, -1, 0, 1, 2])))
+print("Tanh:", tanh(np.array([-2, -1, 0, 1, 2])))
+print("Sigmoid:", sigmoid(np.array([-2, -1, 0, 1, 2])))
+print("Softmax:", softmax(np.array([1, 2, 3])))`,
+    output: `ReLU: [0. 0. 0. 1. 2.]
+
+Tanh: [-0.964 -0.762  0.     0.762  0.964]
+
+Sigmoid: [0.119 0.269 0.5   0.731 0.881]
+
+Softmax: [0.090 0.245 0.665]`,
+    formulas: [
+      {
+        name: '1. ReLU (Rectified Linear Unit)',
+        formula: 'f(x) = max(0, x)',
+        points: ['Negative values become 0.', 'Positive values remain unchanged.']
+      },
+      {
+        name: '2. Tanh (Hyperbolic Tangent)',
+        formula: 'f(x) = (e^x − e^(-x)) / (e^x + e^(-x))',
+        points: ['Output range: -1 to +1.']
+      },
+      {
+        name: '3. Sigmoid',
+        formula: 'f(x) = 1 / (1 + e^(-x))',
+        points: ['Output range: 0 to 1.', 'Commonly used for binary classification.']
+      },
+      {
+        name: '4. Softmax',
+        formula: 'f(x_i) = e^(x_i) / Σ_j e^(x_j)',
+        points: [
+          'Converts values into probabilities.',
+          'All output probabilities add up to 1.',
+          'Commonly used for multi-class classification.'
+        ]
+      }
+    ],
+    table: {
+      title: 'Activation Functions Comparison',
+      headers: ['Activation', 'Output Range', 'Application'],
+      rows: [
+        ['ReLU', '0 to ∞', 'Hidden layers'],
+        ['Tanh', '-1 to +1', 'Hidden layers'],
+        ['Sigmoid', '0 to 1', 'Binary classification'],
+        ['Softmax', '0 to 1', 'Multi-class classification']
+      ]
+    },
+    plotType: 'activation_functions',
+    result: 'Thus, ReLU, Tanh, Sigmoid and Softmax activation functions were successfully implemented using their mathematical formulas, and their graphs were plotted using Matplotlib.'
   }
 };

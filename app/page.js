@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import styles from './page.module.css';
 import { questionsData } from '../data/questions';
 import { answersData } from '../data/answers';
+import MatplotlibPlot from '../components/MatplotlibPlot';
 
 const LOG_MESSAGES = [
     { p: 0, text: "[SYS_INIT] Initializing system security audit shell..." },
@@ -22,6 +23,14 @@ const LOG_MESSAGES = [
     { p: 92, text: "[FATAL] DECRYPTION FAILED. SYSTEM SECURITY TAMPER INHIBITOR ARMED" },
     { p: 100, text: "[FATAL] ACCESS DENIED. INTRUDER BLOCK INITIATED" }
 ];
+
+const TONE_CLASS_MAP = {
+    blue: styles.toneBlue,
+    emerald: styles.toneEmerald,
+    amber: styles.toneAmber,
+    purple: styles.tonePurple,
+    rose: styles.toneRose
+};
 
 function MatrixRain({ color = '#10b981', opacity = 0.12 }) {
     const canvasRef = useRef(null);
@@ -98,9 +107,8 @@ export default function Home() {
     const [lockStatusClass, setLockStatusClass] = useState('');
     const [progressPercent, setProgressPercent] = useState(0);
 
-    const [selectedSetId, setSelectedSetId] = useState('set1');
-    const [activeQuestionTab, setActiveQuestionTab] = useState('q1'); // 'q1' | 'q2' | 'both'
-    const [copiedKey, setCopiedKey] = useState('');
+    const [selectedQuestionId, setSelectedQuestionId] = useState('q1');
+    const [copied, setCopied] = useState('');
     const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
@@ -156,27 +164,67 @@ export default function Home() {
         }
     };
 
-    const handleSetSelect = (setId) => {
-        setSelectedSetId(setId);
-        setCopiedKey('');
+    const handleQuestionSelect = (qId) => {
+        setSelectedQuestionId(qId);
+        setCopied('');
         setIsSidebarOpen(false);
     };
 
-    const copyToClipboard = async (text, key) => {
+    const copyToClipboard = async (text, label) => {
         try {
             await navigator.clipboard.writeText(text);
-            setCopiedKey(key);
-            setTimeout(() => setCopiedKey(''), 2000);
+            setCopied(label);
+            setTimeout(() => setCopied(''), 2000);
         } catch (err) {
             console.error('Failed to copy:', err);
         }
     };
 
-    const downloadSourceFile = (codeText, filename) => {
-        const element = document.createElement('a');
-        const file = new Blob([codeText], { type: 'text/plain;charset=utf-8' });
+    const downloadNotebook = (codeText, filename) => {
+        const lines = codeText.split('\n').map((line, idx, arr) =>
+            idx === arr.length - 1 ? line : line + '\n'
+        );
+
+        const notebookData = {
+            cells: [
+                {
+                    cell_type: "code",
+                    execution_count: null,
+                    metadata: {},
+                    outputs: [],
+                    source: lines
+                }
+            ],
+            metadata: {
+                kernelspec: {
+                    display_name: "Python 3",
+                    language: "python",
+                    name: "python3"
+                },
+                language_info: {
+                    name: "python"
+                }
+            },
+            nbformat: 4,
+            nbformat_minor: 2
+        };
+
+        const notebookName = filename.endsWith('.ipynb') ? filename : filename.replace(/\.py$/, '.ipynb');
+        const element = document.createElement("a");
+        const file = new Blob([JSON.stringify(notebookData, null, 2)], { type: 'application/x-ipynb+json;charset=utf-8' });
         element.href = URL.createObjectURL(file);
-        element.download = filename;
+        element.download = notebookName;
+        document.body.appendChild(element);
+        element.click();
+        document.body.removeChild(element);
+    };
+
+    const downloadPythonFile = (codeText, filename) => {
+        const pyName = filename.replace(/\.ipynb$/, '.py');
+        const element = document.createElement("a");
+        const file = new Blob([codeText], { type: 'text/x-python;charset=utf-8' });
+        element.href = URL.createObjectURL(file);
+        element.download = pyName;
         document.body.appendChild(element);
         element.click();
         document.body.removeChild(element);
@@ -192,7 +240,7 @@ export default function Home() {
         script.onload = () => {
             const opt = {
                 margin: [10, 10, 10, 10],
-                filename: 'DSCC_Lab_External_All_10_Sets.pdf',
+                filename: 'Deep_Learning_External_12_Questions.pdf',
                 image: { type: 'jpeg', quality: 0.98 },
                 html2canvas: { scale: 2, useCORS: true, logging: false },
                 jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
@@ -213,57 +261,45 @@ export default function Home() {
             let htmlContent = `
                 <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 6px; color: #000000; background-color: #ffffff; line-height: 1.4; font-size: 11px;">
                     <div style="text-align: center; margin-bottom: 20px; border-bottom: 2px solid #000000; padding-bottom: 10px;">
-                        <h1 style="margin: 0; color: #000000; font-size: 19px; font-weight: bold;">Distributed Systems & Cloud Computing</h1>
-                        <h2 style="margin: 4px 0 0 0; color: #1e293b; font-size: 14px; font-weight: bold;">Lab External Manual — Set 1 to Set 10</h2>
-                        <div style="margin: 3px 0 0 0; color: #475569; font-size: 10px; font-weight: 500;">RMI | Sockets | FTP | DNS | 2PC | MapReduce | Cassandra | Cloud MySQL | Bigtable | Node.js</div>
+                        <h1 style="margin: 0; color: #000000; font-size: 19px; font-weight: bold;">Deep Learning External Questions</h1>
+                        <h2 style="margin: 4px 0 0 0; color: #1e293b; font-size: 14px; font-weight: bold;">Question-Wise Manual — Q1 to Q12</h2>
+                        <div style="margin: 3px 0 0 0; color: #475569; font-size: 10px; font-weight: 500;">Perceptron | ANN | CNN | LeNet | RNN | LSTM | Autoencoder | Activation Functions</div>
                     </div>
             `;
 
-            questionsData.forEach((setItem) => {
-                const setAnswers = answersData[setItem.id];
+            questionsData.forEach((q) => {
+                const answer = answersData[q.id];
                 htmlContent += `
-                    <div style="margin-bottom: 22px;">
-                        <div style="font-size: 14px; color: #0f172a; border-bottom: 2px solid #0f172a; padding-bottom: 4px; margin-bottom: 10px; font-weight: bold;">
-                            Set ${setItem.setNumber}: ${escapeHtml(setItem.shortTitle)}
+                    <div style="margin-bottom: 22px; page-break-inside: avoid;">
+                        <div style="font-size: 13px; color: #0f172a; border-bottom: 1.5px solid #0f172a; padding-bottom: 4px; margin-bottom: 6px; font-weight: bold;">
+                            ${escapeHtml(q.fullName)}
+                        </div>
+                        <div style="font-size: 10px; color: #334155; margin-bottom: 8px; background-color: #f1f5f9; padding: 6px 10px; border-left: 3px solid #3b82f6; border-radius: 2px;">
+                            <strong>Aim:</strong> ${escapeHtml(answer?.aim || q.description)}
                         </div>
                 `;
 
-                ['q1', 'q2'].forEach((qKey, idx) => {
-                    const qTitle = qKey === 'q1' ? setItem.q1Title : setItem.q2Title;
-                    const qText = qKey === 'q1' ? setItem.q1Text : setItem.q2Text;
-                    const qData = setAnswers?.[qKey];
-                    if (!qData) return;
-
+                if (answer) {
                     htmlContent += `
-                        <div style="margin-bottom: 16px; page-break-inside: avoid;">
-                            <div style="font-size: 12px; color: #1e293b; font-weight: bold; margin-bottom: 4px;">
-                                Question ${idx + 1}: ${escapeHtml(qTitle)}
-                            </div>
-                            <div style="font-size: 10px; color: #334155; margin-bottom: 8px; background-color: #f1f5f9; padding: 6px 10px; border-left: 3px solid #3b82f6; border-radius: 2px;">
-                                ${escapeHtml(qText)}
-                            </div>
+                        <div style="font-size: 9px; text-transform: uppercase; color: #475569; margin-top: 6px; margin-bottom: 3px; font-weight: bold;">
+                            Python Source Code (${escapeHtml(answer.filename)})
+                        </div>
+                        <pre style="background-color: #f8fafc; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 4px; padding: 8px; font-family: monospace; font-size: 9px; white-space: pre-wrap; word-wrap: break-word; margin: 0 0 8px 0; line-height: 1.3;">${escapeHtml(answer.code)}</pre>
+
+                        <div style="font-size: 9px; text-transform: uppercase; color: #475569; margin-top: 6px; margin-bottom: 3px; font-weight: bold;">
+                            Expected Output
+                        </div>
+                        <pre style="background-color: #0f172a; color: #10b981; border: 1px solid #1e293b; border-radius: 4px; padding: 8px; font-family: monospace; font-size: 9px; white-space: pre-wrap; word-wrap: break-word; margin: 0 0 8px 0; line-height: 1.3;">${escapeHtml(answer.output)}</pre>
                     `;
 
-                    qData.files.forEach((f) => {
+                    if (answer.result) {
                         htmlContent += `
-                            <div style="font-size: 9px; color: #475569; margin-top: 6px; margin-bottom: 3px; font-weight: bold;">
-                                ${escapeHtml(f.filename)} (${escapeHtml(f.language)})
+                            <div style="font-size: 10px; color: #065f46; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 5px 8px; border-radius: 4px;">
+                                <strong>Result:</strong> ${escapeHtml(answer.result)}
                             </div>
-                            <pre style="background-color: #f8fafc; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 4px; padding: 8px; font-family: monospace; font-size: 9px; white-space: pre-wrap; word-wrap: break-word; margin: 0 0 8px 0; line-height: 1.3;">${escapeHtml(f.code)}</pre>
-                        `;
-                    });
-
-                    if (qData.output) {
-                        htmlContent += `
-                            <div style="font-size: 9px; text-transform: uppercase; color: #475569; margin-top: 6px; margin-bottom: 3px; font-weight: bold;">
-                                Expected Output
-                            </div>
-                            <pre style="background-color: #0f172a; color: #10b981; border: 1px solid #1e293b; border-radius: 4px; padding: 8px; font-family: monospace; font-size: 9px; white-space: pre-wrap; word-wrap: break-word; margin: 0 0 10px 0; line-height: 1.3;">${escapeHtml(qData.output)}</pre>
                         `;
                     }
-
-                    htmlContent += `</div>`;
-                });
+                }
 
                 htmlContent += `</div>`;
             });
@@ -290,128 +326,20 @@ export default function Home() {
         document.body.appendChild(script);
     };
 
-    const currentSetIndex = questionsData.findIndex(s => s.id === selectedSetId);
-    const currentSet = currentSetIndex >= 0 ? questionsData[currentSetIndex] : questionsData[0];
-    const currentSetAnswers = answersData[currentSet.id];
+    const currentIndex = questionsData.findIndex(q => q.id === selectedQuestionId);
+    const currentQuestion = currentIndex >= 0 ? questionsData[currentIndex] : questionsData[0];
+    const answerEntry = answersData[currentQuestion.id] || answersData['q1'];
 
-    const goToPrevSet = () => {
-        if (currentSetIndex > 0) {
-            handleSetSelect(questionsData[currentSetIndex - 1].id);
+    const goToPrev = () => {
+        if (currentIndex > 0) {
+            handleQuestionSelect(questionsData[currentIndex - 1].id);
         }
     };
 
-    const goToNextSet = () => {
-        if (currentSetIndex < questionsData.length - 1) {
-            handleSetSelect(questionsData[currentSetIndex + 1].id);
+    const goToNext = () => {
+        if (currentIndex < questionsData.length - 1) {
+            handleQuestionSelect(questionsData[currentIndex + 1].id);
         }
-    };
-
-    const renderQuestionCard = (qKey) => {
-        const isQ1 = qKey === 'q1';
-        const qNumber = isQ1 ? 1 : 2;
-        const qTitle = isQ1 ? currentSet.q1Title : currentSet.q2Title;
-        const qTech = isQ1 ? currentSet.q1Tech : currentSet.q2Tech;
-        const qText = isQ1 ? currentSet.q1Text : currentSet.q2Text;
-        const qData = currentSetAnswers?.[qKey];
-
-        if (!qData) return null;
-
-        return (
-            <div key={`${currentSet.id}-${qKey}`} className={styles.questionCard} style={{ marginBottom: activeQuestionTab === 'both' ? '1.5rem' : 0 }}>
-                <div className={styles.questionMetaRow}>
-                    <span className={styles.questionNumBadge}>Set {currentSet.setNumber} • Question {qNumber}</span>
-                    <span className={styles.techBadge}>{qTech}</span>
-                </div>
-
-                <h3 className={styles.partHeader}>{qTitle}</h3>
-                <p className={styles.partDescription}>{qText}</p>
-
-                {qData.aim && (
-                    <div className={styles.aimBox}>
-                        <span className={styles.aimLabel}>Aim:</span>
-                        {qData.aim}
-                    </div>
-                )}
-
-                <div className={styles.implementationHeader}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <span style={{ fontSize: '1.15rem' }}>💻</span>
-                        <span style={{ fontWeight: '700', fontSize: '0.95rem', color: '#cbd5e1' }}>
-                            Implementation ({qData.files.length} {qData.files.length === 1 ? 'File' : 'Files'})
-                        </span>
-                    </div>
-                    <div style={{ fontSize: '0.8rem', color: '#818cf8', fontWeight: '600' }}>
-                        {qTech}
-                    </div>
-                </div>
-
-                {qData.files.map((file, idx) => {
-                    const fileCopyKey = `${currentSet.id}-${qKey}-file-${idx}`;
-                    return (
-                        <div key={fileCopyKey} className={styles.codeContainer}>
-                            <div className={styles.codeHeader}>
-                                <div className={styles.fileMeta}>
-                                    <span className={styles.fileName}>{file.filename}</span>
-                                    <span className={styles.langTag}>{file.language}</span>
-                                </div>
-                                <div className={styles.actionButtons}>
-                                    <button
-                                        onClick={() => copyToClipboard(file.code, fileCopyKey)}
-                                        className={`${styles.copyButton} ${copiedKey === fileCopyKey ? styles.copied : ''}`}
-                                    >
-                                        {copiedKey === fileCopyKey ? 'Copied!' : 'Copy Code'}
-                                    </button>
-                                    <button
-                                        onClick={() => downloadSourceFile(file.code, file.filename)}
-                                        className={styles.downloadButton}
-                                    >
-                                        Download
-                                    </button>
-                                </div>
-                            </div>
-                            <pre className={styles.codeBlock}>
-                                <code>{file.code}</code>
-                            </pre>
-                        </div>
-                    );
-                })}
-
-                {qData.steps && qData.steps.length > 0 && (
-                    <div className={styles.stepsContainer}>
-                        <div className={styles.stepsTitle}>⚙️ Execution & Deployment Steps</div>
-                        <ol className={styles.stepsList}>
-                            {qData.steps.map((step, sIdx) => (
-                                <li key={sIdx}>{step}</li>
-                            ))}
-                        </ol>
-                    </div>
-                )}
-
-                {qData.output && (
-                    <div className={styles.outputContainer}>
-                        <div className={styles.outputHeader}>
-                            <span className={styles.outputTitle}>🖥️ Expected Output</span>
-                            <button
-                                onClick={() => copyToClipboard(qData.output, `${currentSet.id}-${qKey}-output`)}
-                                className={`${styles.copyButton} ${styles.smallCopyButton} ${copiedKey === `${currentSet.id}-${qKey}-output` ? styles.copied : ''}`}
-                            >
-                                {copiedKey === `${currentSet.id}-${qKey}-output` ? 'Copied Output!' : 'Copy Output'}
-                            </button>
-                        </div>
-                        <pre className={styles.outputBlock}>
-                            <code>{qData.output}</code>
-                        </pre>
-                    </div>
-                )}
-
-                {qData.result && (
-                    <div className={styles.resultBox}>
-                        <span className={styles.resultLabel}>Result:</span>
-                        {qData.result}
-                    </div>
-                )}
-            </div>
-        );
     };
 
     // Passcode Lock Screen Takeover Layout
@@ -523,12 +451,12 @@ export default function Home() {
 
                 <div className={styles.lockScreen}>
                     <div className={styles.lockCard}>
-                        <div className={styles.lockIcon}>☁️</div>
-                        <h2 className={styles.lockTitle}>DSCC Lab Portal</h2>
+                        <div className={styles.lockIcon}>🧠</div>
+                        <h2 className={styles.lockTitle}>Deep Learning Portal</h2>
                         <p style={{ color: '#818cf8', fontWeight: '600', marginBottom: '0.5rem', fontSize: '0.9rem' }}>
-                            Distributed Systems &amp; Cloud Computing
+                            12 External Questions • Question-Wise
                         </p>
-                        <p className={styles.lockSubtitle}>Enter security passcode to access Sets 1–10</p>
+                        <p className={styles.lockSubtitle}>Enter security passcode to continue</p>
 
                         <form onSubmit={handlePasscodeSubmit} className={styles.lockForm}>
                             <input
@@ -549,8 +477,8 @@ export default function Home() {
                 <div className={styles.blurredContent}>
                     <div className={styles.content}>
                         <header className={styles.header}>
-                            <h1 className={styles.title}>DSCC Lab Manual Portal</h1>
-                            <p className={styles.subtitle}>Curated codes, execution steps, and outputs for Sets 1–10</p>
+                            <h1 className={styles.title}>Deep Learning Lab Manual Portal</h1>
+                            <p className={styles.subtitle}>Curated codes, outputs, architectures, and plots for 12 questions</p>
                         </header>
                     </div>
                 </div>
@@ -576,10 +504,10 @@ export default function Home() {
                 <aside className={`${styles.sidebar} ${isSidebarOpen ? styles.sidebarOpen : ''}`}>
                     <div className={styles.sidebarHeader}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                            <span className={styles.sidebarLogo}>☁️</span>
+                            <span className={styles.sidebarLogo}>🧠</span>
                             <div style={{ textAlign: 'left' }}>
-                                <div style={{ fontSize: '0.95rem', fontWeight: '700', color: '#ffffff' }}>DSCC Lab Portal</div>
-                                <div style={{ fontSize: '0.7rem', color: '#94a3b8' }}>10 Sets • 20 Experiments</div>
+                                <div style={{ fontSize: '0.95rem', fontWeight: '700', color: '#ffffff' }}>DL Lab Portal</div>
+                                <div style={{ fontSize: '0.7rem', color: '#94a3b8' }}>12 External Questions</div>
                             </div>
                         </div>
                         <button
@@ -616,22 +544,22 @@ export default function Home() {
                             }}
                         >
                             <span>📄</span>
-                            <span>{isGeneratingPdf ? 'Generating PDF...' : 'Download All 10 Sets (PDF)'}</span>
+                            <span>{isGeneratingPdf ? 'Generating PDF...' : 'Download All 12 Q&A (PDF)'}</span>
                         </button>
                     </div>
 
                     <nav className={styles.setNav}>
-                        <div className={styles.navSectionTitle}>Lab External Sets</div>
-                        {questionsData.map((setItem) => (
+                        <div className={styles.navSectionTitle}>External Questions (Q1–Q12)</div>
+                        {questionsData.map((q) => (
                             <button
-                                key={setItem.id}
-                                onClick={() => handleSetSelect(setItem.id)}
-                                className={`${styles.setNavItem} ${selectedSetId === setItem.id ? styles.activeSet : ''}`}
+                                key={q.id}
+                                onClick={() => handleQuestionSelect(q.id)}
+                                className={`${styles.setNavItem} ${selectedQuestionId === q.id ? styles.activeSet : ''}`}
                             >
-                                <span className={styles.setNumber}>{setItem.setNumber}</span>
+                                <span className={styles.setNumber}>{q.number}</span>
                                 <div className={styles.setDetails}>
-                                    <div className={styles.setName}>Set {setItem.setNumber}</div>
-                                    <div className={styles.setDescription}>{setItem.shortTitle}</div>
+                                    <div className={styles.setName}>Question {q.number}</div>
+                                    <div className={styles.setDescription}>{q.shortTitle}</div>
                                 </div>
                             </button>
                         ))}
@@ -649,23 +577,24 @@ export default function Home() {
                                 ☰
                             </button>
                             <div style={{ textAlign: 'left' }}>
-                                <h1 className={styles.dashboardTitle}>Set {currentSet.setNumber}</h1>
-                                <p className={styles.dashboardSubtitle}>{currentSet.shortTitle}</p>
+                                <h1 className={styles.dashboardTitle}>Question {currentQuestion.number}</h1>
+                                <p className={styles.dashboardSubtitle}>{currentQuestion.shortTitle}</p>
                             </div>
                         </div>
+
                         <div className={styles.headerActions}>
-                            <div className={styles.badge}>{currentSet.category}</div>
+                            <div className={styles.badge}>{currentQuestion.category}</div>
                             <div className={styles.prevNextGroup}>
                                 <button
-                                    onClick={goToPrevSet}
-                                    disabled={currentSetIndex <= 0}
+                                    onClick={goToPrev}
+                                    disabled={currentIndex <= 0}
                                     className={styles.navStepBtn}
                                 >
                                     ← Prev
                                 </button>
                                 <button
-                                    onClick={goToNextSet}
-                                    disabled={currentSetIndex >= questionsData.length - 1}
+                                    onClick={goToNext}
+                                    disabled={currentIndex >= questionsData.length - 1}
                                     className={styles.navStepBtn}
                                 >
                                     Next →
@@ -674,31 +603,218 @@ export default function Home() {
                         </div>
                     </header>
 
+                    {/* Quick Question Jump Pills */}
                     <div className={styles.tabsContainer}>
-                        <button
-                            onClick={() => setActiveQuestionTab('q1')}
-                            className={`${styles.tabItem} ${activeQuestionTab === 'q1' ? styles.activeTab : ''}`}
-                        >
-                            Q1: {currentSet.q1Title}
-                        </button>
-                        <button
-                            onClick={() => setActiveQuestionTab('q2')}
-                            className={`${styles.tabItem} ${activeQuestionTab === 'q2' ? styles.activeTab : ''}`}
-                        >
-                            Q2: {currentSet.q2Title}
-                        </button>
-                        <button
-                            onClick={() => setActiveQuestionTab('both')}
-                            className={`${styles.tabItem} ${activeQuestionTab === 'both' ? styles.activeTab : ''}`}
-                            style={{ flex: '0 0 auto', paddingLeft: '1.1rem', paddingRight: '1.1rem' }}
-                        >
-                            Both
-                        </button>
+                        {questionsData.map((q) => (
+                            <button
+                                key={q.id}
+                                onClick={() => handleQuestionSelect(q.id)}
+                                className={`${styles.tabItem} ${selectedQuestionId === q.id ? styles.activeTab : ''}`}
+                                title={q.fullName}
+                            >
+                                Q{q.number}
+                            </button>
+                        ))}
                     </div>
 
                     <div className={styles.detailsContainer}>
-                        {(activeQuestionTab === 'q1' || activeQuestionTab === 'both') && renderQuestionCard('q1')}
-                        {(activeQuestionTab === 'q2' || activeQuestionTab === 'both') && renderQuestionCard('q2')}
+                        <div className={styles.questionCard}>
+                            <h3 className={styles.partHeader}>{currentQuestion.fullName}</h3>
+                            <p className={styles.partDescription}>{currentQuestion.description}</p>
+
+                            {answerEntry.aim && (
+                                <div className={styles.aimBox}>
+                                    <span className={styles.aimLabel}>Aim:</span>
+                                    {answerEntry.aim}
+                                </div>
+                            )}
+
+                            {answerEntry.note && (
+                                <div className={styles.noteBox}>
+                                    <strong>Note:</strong> {answerEntry.note}
+                                </div>
+                            )}
+
+                            {/* Source Code Section */}
+                            <div className={styles.implementationHeader}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                                    <span style={{ fontSize: '1.2rem' }}>🐍</span>
+                                    <span style={{ fontWeight: '700', fontSize: '1rem', color: '#cbd5e1' }}>
+                                        Python Implementation
+                                    </span>
+                                </div>
+                                <div style={{ fontSize: '0.8rem', color: '#818cf8', fontWeight: '600' }}>
+                                    Python 3 • {answerEntry.filename}
+                                </div>
+                            </div>
+
+                            <div className={styles.codeContainer}>
+                                <div className={styles.codeHeader}>
+                                    <span className={styles.fileName}>{answerEntry.filename}</span>
+                                    <div className={styles.actionButtons}>
+                                        <button
+                                            onClick={() => copyToClipboard(answerEntry.code, 'code')}
+                                            className={`${styles.copyButton} ${copied === 'code' ? styles.copied : ''}`}
+                                        >
+                                            {copied === 'code' ? 'Copied!' : 'Copy Code'}
+                                        </button>
+                                        <button
+                                            onClick={() => downloadPythonFile(answerEntry.code, answerEntry.filename)}
+                                            className={styles.copyButton}
+                                        >
+                                            Download .py
+                                        </button>
+                                        <button
+                                            onClick={() => downloadNotebook(answerEntry.code, answerEntry.filename)}
+                                            className={styles.downloadButton}
+                                        >
+                                            Download .ipynb
+                                        </button>
+                                    </div>
+                                </div>
+                                <pre className={styles.codeBlock}>
+                                    <code>{answerEntry.code}</code>
+                                </pre>
+                            </div>
+
+                            {/* Expected Output */}
+                            {answerEntry.output && (
+                                <div className={styles.outputContainer}>
+                                    <div className={styles.outputHeader}>
+                                        <span className={styles.outputTitle}>🖥️ Expected Output</span>
+                                        <button
+                                            onClick={() => copyToClipboard(answerEntry.output, 'output')}
+                                            className={`${styles.copyButton} ${styles.smallCopyButton} ${copied === 'output' ? styles.copied : ''}`}
+                                        >
+                                            {copied === 'output' ? 'Copied Output!' : 'Copy Output'}
+                                        </button>
+                                    </div>
+                                    <pre className={styles.outputBlock}>
+                                        <code>{answerEntry.output}</code>
+                                    </pre>
+                                </div>
+                            )}
+
+                            {/* Plots & Visual Diagrams */}
+                            <MatplotlibPlot questionId={currentQuestion.id} plotType={answerEntry.plotType} />
+
+                            {/* Architecture Flow Diagram */}
+                            {answerEntry.architecture && (
+                                <div className={styles.sectionBox}>
+                                    <div className={styles.sectionTitle}>🏗️ Model Architecture Flow</div>
+                                    <div className={styles.archFlow}>
+                                        {answerEntry.architecture.map((layer, idx) => (
+                                            <div key={idx} style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.35rem' }}>
+                                                <div className={`${styles.archNode} ${TONE_CLASS_MAP[layer.tone] || styles.toneBlue}`}>
+                                                    <div className={styles.archNodeLabel}>{layer.label}</div>
+                                                    <div className={styles.archNodeDetail}>{layer.detail}</div>
+                                                </div>
+                                                {idx < answerEntry.architecture.length - 1 && (
+                                                    <div className={styles.archArrow}>↓</div>
+                                                )}
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Truth Table / Hyperparameters / Comparison Table */}
+                            {answerEntry.table && (
+                                <div className={styles.sectionBox}>
+                                    <div className={styles.sectionTitle}>📋 {answerEntry.table.title}</div>
+                                    <div className={styles.dataTableWrap}>
+                                        <table className={styles.dataTable}>
+                                            <thead>
+                                                <tr>
+                                                    {answerEntry.table.headers.map((h, i) => (
+                                                        <th key={i}>{h}</th>
+                                                    ))}
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {answerEntry.table.rows.map((row, rIdx) => (
+                                                    <tr key={rIdx}>
+                                                        {row.map((cell, cIdx) => (
+                                                            <td key={cIdx}>{cell}</td>
+                                                        ))}
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Sample IMDB Reviews */}
+                            {answerEntry.sampleReviews && (
+                                <div className={styles.sectionBox}>
+                                    <div className={styles.sectionTitle}>🎬 Sample IMDB Reviews</div>
+                                    <div className={styles.reviewsGrid}>
+                                        {answerEntry.sampleReviews.map((rev, idx) => (
+                                            <div key={idx} className={styles.reviewCard}>
+                                                <span className={rev.isPositive ? styles.reviewBadgePos : styles.reviewBadgeNeg}>
+                                                    {rev.sentiment}
+                                                </span>
+                                                <div className={styles.reviewText}>{rev.text}</div>
+                                                <div className={styles.reviewOutput}>{rev.prediction}</div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Mathematical Formulas */}
+                            {answerEntry.formulas && (
+                                <div className={styles.sectionBox}>
+                                    <div className={styles.sectionTitle}>🧮 Mathematical Formulas</div>
+                                    <div className={styles.formulasGrid}>
+                                        {answerEntry.formulas.map((item, idx) => (
+                                            <div key={idx} className={styles.formulaCard}>
+                                                <div className={styles.formulaName}>{item.name}</div>
+                                                <div className={styles.formulaExpr}>{item.formula}</div>
+                                                <ul className={styles.formulaPoints}>
+                                                    {item.points.map((pt, pIdx) => (
+                                                        <li key={pIdx}>{pt}</li>
+                                                    ))}
+                                                </ul>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Applications */}
+                            {answerEntry.applications && (
+                                <div className={styles.sectionBox}>
+                                    <div className={styles.sectionTitle}>🚀 Applications</div>
+                                    <div className={styles.appsTags}>
+                                        {answerEntry.applications.map((app, idx) => (
+                                            <span key={idx} className={styles.appTag}>{app}</span>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Step-by-Step Explanation */}
+                            {answerEntry.explanation && (
+                                <div className={styles.stepsContainer}>
+                                    <div className={styles.stepsTitle}>📝 Explanation</div>
+                                    <ol className={styles.stepsList}>
+                                        {answerEntry.explanation.map((step, sIdx) => (
+                                            <li key={sIdx}>{step}</li>
+                                        ))}
+                                    </ol>
+                                </div>
+                            )}
+
+                            {/* Result */}
+                            {answerEntry.result && (
+                                <div className={styles.resultBox}>
+                                    <span className={styles.resultLabel}>Result:</span>
+                                    {answerEntry.result}
+                                </div>
+                            )}
+                        </div>
                     </div>
                 </main>
             </div>

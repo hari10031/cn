@@ -347,27 +347,29 @@
     font-weight: 700;
 }
 
-/* Horizontal Tabs (a / b) */
+/* Horizontal Tabs (Q1 - Q12) */
 .tabsContainer {
     display: flex;
-    gap: 0.5rem;
+    flex-wrap: wrap;
+    gap: 0.4rem;
     background: #0f172a;
-    padding: 0.35rem;
+    padding: 0.4rem;
     border-radius: 12px;
     border: 1px solid #1e293b;
 }
 
 .tabItem {
-    flex: 1;
-    padding: 0.65rem;
+    flex: 0 0 auto;
+    padding: 0.5rem 0.75rem;
     border: none;
     border-radius: 8px;
     background: transparent;
     color: #64748b;
-    font-size: 0.875rem;
+    font-size: 0.78rem;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.2s;
+    white-space: nowrap;
 }
 
 .tabItem:hover {
@@ -1458,4 +1460,199 @@
     color: #34d399;
     font-weight: 700;
     margin-right: 0.4rem;
+}
+
+.noteBox {
+    margin-top: 0.85rem;
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    background: rgba(245, 158, 11, 0.08);
+    border: 1px solid rgba(245, 158, 11, 0.25);
+    color: #fde68a;
+    font-size: 0.83rem;
+    line-height: 1.5;
+}
+
+.sectionBox {
+    margin-top: 1.5rem;
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid #1e293b;
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+}
+
+.sectionTitle {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #cbd5e1;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.85rem;
+}
+
+.archFlow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.archNode {
+    width: 100%;
+    max-width: 480px;
+    border-radius: 10px;
+    padding: 0.7rem 1rem;
+    text-align: center;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.archNodeLabel {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #f8fafc;
+}
+
+.archNodeDetail {
+    font-size: 0.78rem;
+    color: #cbd5e1;
+    margin-top: 0.15rem;
+}
+
+.archArrow {
+    color: #64748b;
+    font-size: 1rem;
+    line-height: 1;
+}
+
+.toneBlue { background: rgba(59, 130, 246, 0.14); border-color: rgba(59, 130, 246, 0.35); }
+.toneEmerald { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.35); }
+.toneAmber { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.35); }
+.tonePurple { background: rgba(168, 85, 247, 0.14); border-color: rgba(168, 85, 247, 0.35); }
+.toneRose { background: rgba(244, 63, 94, 0.14); border-color: rgba(244, 63, 94, 0.35); }
+
+.dataTableWrap {
+    overflow-x: auto;
+}
+
+.dataTable {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+    color: #e2e8f0;
+}
+
+.dataTable th {
+    text-align: left;
+    padding: 0.6rem 0.85rem;
+    background: rgba(30, 41, 59, 0.9);
+    color: #a5b4fc;
+    font-weight: 700;
+    border-bottom: 1px solid #334155;
+}
+
+.dataTable td {
+    padding: 0.55rem 0.85rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.reviewsGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 0.85rem;
+}
+
+.reviewCard {
+    padding: 0.9rem 1rem;
+    border-radius: 10px;
+    background: #090d16;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.reviewBadgePos {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.15rem 0.55rem;
+    border-radius: 99px;
+    background: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+    margin-bottom: 0.5rem;
+}
+
+.reviewBadgeNeg {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.15rem 0.55rem;
+    border-radius: 99px;
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+    margin-bottom: 0.5rem;
+}
+
+.reviewText {
+    font-size: 0.84rem;
+    color: #cbd5e1;
+    font-style: italic;
+    margin-bottom: 0.5rem;
+}
+
+.reviewOutput {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #f8fafc;
+}
+
+.formulasGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 0.85rem;
+}
+
+.formulaCard {
+    padding: 0.9rem 1rem;
+    border-radius: 10px;
+    background: #090d16;
+    border: 1px solid rgba(99, 102, 241, 0.2);
+}
+
+.formulaName {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #a5b4fc;
+    margin-bottom: 0.45rem;
+}
+
+.formulaExpr {
+    font-family: 'Courier New', Monaco, monospace;
+    font-size: 0.85rem;
+    color: #38bdf8;
+    background: rgba(15, 23, 42, 0.85);
+    padding: 0.45rem 0.65rem;
+    border-radius: 6px;
+    margin-bottom: 0.5rem;
+}
+
+.formulaPoints {
+    margin: 0;
+    padding-left: 1.1rem;
+    font-size: 0.8rem;
+    color: #94a3b8;
+    line-height: 1.45;
+}
+
+.appsTags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.appTag {
+    background: rgba(99, 102, 241, 0.14);
+    border: 1px solid rgba(99, 102, 241, 0.3);
+    color: #c7d2fe;
+    padding: 0.35rem 0.75rem;
+    border-radius: 99px;
+    font-size: 0.8rem;
+    font-weight: 600;
 }
