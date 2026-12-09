@@ -296,95 +296,64 @@ plt.show()`,
 
   q6: {
     filename: 'cnn_cat_vs_dog.ipynb',
-    aim: 'To implement object recognition using a Convolutional Neural Network (CNN) on the Cats vs Dogs dataset from Kaggle and plot the training accuracy and loss.',
-    note: 'First, download the Cats vs Dogs dataset from Kaggle (kaggle.com) and extract the PetImages folder into your working directory.',
-    code: `import tensorflow as tf
-import matplotlib.pyplot as plt
+    aim: 'To automatically download the Dogs vs Cats dataset using kagglehub and implement binary object recognition using a Convolutional Neural Network (CNN).',
+    code: `import kagglehub
+import tensorflow as tf
+from tensorflow.keras import layers, models
 
-# Load dataset
-train_data = tf.keras.utils.image_dataset_from_directory(
-    "PetImages",
-    image_size=(128,128),
-    batch_size=32,
-    validation_split=0.2,
-    subset="training",
-    seed=123
-)
+# Download dataset from Kaggle
+path = kagglehub.dataset_download("salader/dogs-vs-cats")
 
-val_data = tf.keras.utils.image_dataset_from_directory(
-    "PetImages",
-    image_size=(128,128),
-    batch_size=32,
-    validation_split=0.2,
-    subset="validation",
-    seed=123
+# Load images
+data = tf.keras.utils.image_dataset_from_directory(
+    path + "/train",
+    image_size=(64, 64),
+    batch_size=32
 )
 
 # Create CNN model
-model = tf.keras.Sequential([
-    tf.keras.layers.Rescaling(1./255, input_shape=(128,128,3)),
-    tf.keras.layers.Conv2D(32, (3,3), activation='relu'),
-    tf.keras.layers.MaxPooling2D(2,2),
-    tf.keras.layers.Conv2D(64, (3,3), activation='relu'),
-    tf.keras.layers.MaxPooling2D(2,2),
-    tf.keras.layers.Flatten(),
-    tf.keras.layers.Dense(128, activation='relu'),
-    tf.keras.layers.Dense(1, activation='sigmoid')
+model = models.Sequential([
+    layers.Rescaling(1./255),
+    layers.Conv2D(32, (3,3), activation='relu'),
+    layers.MaxPooling2D(),
+    layers.Flatten(),
+    layers.Dense(64, activation='relu'),
+    layers.Dense(1, activation='sigmoid')
 ])
 
-# Compile model
+# Compile and train
 model.compile(optimizer='adam',
               loss='binary_crossentropy',
               metrics=['accuracy'])
 
-# Train model
-history = model.fit(train_data, validation_data=val_data, epochs=5)
+model.fit(data, epochs=5)
 
-# Plot accuracy and loss
-plt.figure(figsize=(10,4))
-
-plt.subplot(1,2,1)
-plt.plot(history.history['accuracy'], label='Training Accuracy')
-plt.plot(history.history['val_accuracy'], label='Validation Accuracy')
-plt.title('Model Accuracy')
-plt.legend()
-
-plt.subplot(1,2,2)
-plt.plot(history.history['loss'], label='Training Loss')
-plt.plot(history.history['val_loss'], label='Validation Loss')
-plt.title('Model Loss')
-plt.legend()
-
-plt.show()`,
-    output: `Found images belonging to 2 classes.
+print("Cat vs Dog Recognition Completed!")`,
+    output: `Downloading from https://www.kaggle.com/api/v1/datasets/download/salader/dogs-vs-cats...
+Found 20000 files belonging to 2 classes.
 Epoch 1/5
 Epoch 2/5
 Epoch 3/5
 Epoch 4/5
 Epoch 5/5
-
-(Accuracy depends on the dataset, training time and hardware. No fixed accuracy is guaranteed.)`,
+Cat vs Dog Recognition Completed!`,
     architecture: [
-      { label: 'Input Image', detail: '128 × 128 × 3', tone: 'blue' },
-      { label: 'Convolution Layer 1', detail: '32 filters + ReLU', tone: 'emerald' },
-      { label: 'Max Pooling 1', detail: '2 × 2', tone: 'amber' },
-      { label: 'Convolution Layer 2', detail: '64 filters + ReLU', tone: 'emerald' },
-      { label: 'Max Pooling 2', detail: '2 × 2', tone: 'amber' },
-      { label: 'Flatten + Dense Layer', detail: '128 neurons, ReLU', tone: 'purple' },
-      { label: 'Output Layer', detail: 'Cat (Class 0) or Dog (Class 1) — Sigmoid', tone: 'rose' }
+      { label: 'Input Image', detail: '64 × 64 × 3 (Rescaled 1./255)', tone: 'blue' },
+      { label: 'Convolution Layer', detail: 'Conv2D(32, (3,3), ReLU)', tone: 'emerald' },
+      { label: 'Max Pooling', detail: 'MaxPooling2D()', tone: 'amber' },
+      { label: 'Flatten + Dense Layer', detail: '64 neurons, ReLU', tone: 'purple' },
+      { label: 'Output Layer', detail: 'Cat (0) or Dog (1) — Sigmoid', tone: 'rose' }
     ],
     explanation: [
-      'Dataset: Contains cat and dog images downloaded from Kaggle.',
-      'Rescaling: Normalizes pixel values between 0 and 1.',
-      'Convolution: Extracts image features.',
-      'Max Pooling: Reduces image size.',
-      'Flatten: Converts feature maps into a one-dimensional array.',
-      'Dense Layer: Learns image patterns.',
-      'Sigmoid: Classifies the image as Cat or Dog.',
-      'Plot: Displays training and validation accuracy and loss.'
+      'KaggleHub Download: Automatically downloads salader/dogs-vs-cats from Kaggle into local cache.',
+      'Dataset Loading: Loads images from path + "/train" resized to 64 × 64 with batch size 32.',
+      'Rescaling: Normalizes pixel values from 0–255 into 0–1.',
+      'Convolution & Pooling: Conv2D(32) extracts features and MaxPooling2D() downsamples spatial dimensions.',
+      'Flatten & Dense: Converts feature maps to 1D and learns patterns with 64 ReLU neurons.',
+      'Sigmoid Output: Performs binary classification (Cat vs Dog) over 5 training epochs.'
     ],
     plotType: 'cnn_cat_dog',
-    result: 'Thus, object recognition using CNN was successfully implemented on the Kaggle Cats vs Dogs dataset, and accuracy and loss graphs were plotted.'
+    result: 'Thus, object recognition using CNN was successfully implemented by directly downloading the Kaggle Dogs vs Cats dataset via kagglehub.'
   },
 
   q7: {

@@ -51,7 +51,7 @@ export const questionsData = [
     title: '6. Implement Object recognition for (cat vs dog dataset)',
     fullName: '6. Implement Object recognition for (cat vs dog dataset)',
     category: 'CNN Binary Object Recognition',
-    description: 'Implement binary image classification using CNN on the Kaggle Cats vs Dogs dataset (PetImages) with Rescaling, two Conv2D + MaxPooling2D blocks, and Sigmoid output.'
+    description: 'Download the Kaggle Dogs vs Cats dataset automatically using kagglehub ("salader/dogs-vs-cats") and train a CNN (Rescaling, Conv2D, MaxPooling2D, Flatten, Dense, Sigmoid).'
   },
   {
     id: 'q7',

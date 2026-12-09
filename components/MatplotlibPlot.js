@@ -468,7 +468,7 @@ export default function MatplotlibPlot({ plotType, questionId }) {
                             Cats vs Dogs Classes &amp; CNN Accuracy / Loss Curves
                         </span>
                     </div>
-                    <Badge text="Binary Classification (128×128×3)" color="#c084fc" bg="rgba(168,85,247,0.15)" border="rgba(168,85,247,0.3)" />
+                    <Badge text="Binary Classification (64×64×3)" color="#c084fc" bg="rgba(168,85,247,0.15)" border="rgba(168,85,247,0.3)" />
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.75rem', marginBottom: '1.25rem' }}>
